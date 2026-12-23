@@ -1,0 +1,66 @@
+@font-face { font-family: 'Rammetto One'; src: url('fonts/rammetto.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: Andika; src: url('fonts/andika.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Andika; src: url('fonts/andika-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+:root { --table: #d8608f; --paper: #ff8fb8; --ink: #1b2bd6; --dark: #17103a; --white: #fffdf8; --lift: drop-shadow(0 3px 0 rgb(23 16 58 / .22)) drop-shadow(0 10px 12px rgb(23 16 58 / .2)); }
+* { box-sizing: border-box; }
+html { background: var(--table); transition: background .9s; }
+body { margin: 0; font: 400 19px/1.5 Andika, sans-serif; color: var(--dark); overflow-x: hidden; }
+button, input { font: inherit; color: inherit; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+
+#book { position: relative; height: 100svh; min-height: 340px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+#c:active { cursor: grabbing; }
+
+/* paper things that lie on top of the picture */
+.strip-btn, #tag, #peer { border: 0; background: var(--white); filter: var(--lift); clip-path: none; border-radius: 3px; }
+.strip-btn { font-weight: 700; font-size: 23px; line-height: 1.15; padding: 16px 26px 18px; cursor: pointer; min-height: 58px; transition: transform .16s, background .16s, opacity .2s; }
+.strip-btn.main { background: var(--ink); color: var(--white); }
+.strip-btn:nth-child(odd) { rotate: -.7deg; } .strip-btn:nth-child(even) { rotate: .8deg; }
+.strip-btn:hover { transform: translateY(-3px); } .strip-btn:active, .strip-btn.press { transform: translateY(3px) scale(.97); }
+.strip-btn:disabled { background: var(--white); color: var(--dark); opacity: .55; cursor: default; transform: none; }
+.hush:not(:focus-visible) { opacity: 0; pointer-events: none; }
+:focus-visible { outline: 4px solid var(--dark); outline-offset: 4px; }
+
+#dock { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; padding: 0 16px; }
+#dock > * { pointer-events: auto; }
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.dials { display: flex; align-items: center; gap: 30px; margin: 0; }
+.dials .row { display: flex; align-items: center; gap: 16px; }
+.outof { font: 400 27px/1 'Rammetto One'; color: var(--white); text-shadow: 0 3px 0 rgb(23 16 58 / .3); white-space: nowrap; }
+.dial { display: grid; grid-template-columns: 1fr 1fr; width: 116px; filter: var(--lift); }
+.dial .face { grid-column: 1 / 3; grid-row: 1; position: relative; height: 92px; background: var(--white); overflow: hidden; perspective: 260px; touch-action: none; cursor: ns-resize; border-radius: 3px 3px 0 0; }
+.dial .face::before, .dial .face::after { content: ''; position: absolute; left: 0; right: 0; height: 30%; z-index: 1; pointer-events: none; background: linear-gradient(rgb(23 16 58 / .2), transparent); } .dial .face::before { top: 0; } .dial .face::after { bottom: 0; rotate: 180deg; }
+.dial .strip span { position: absolute; inset: 0; display: grid; place-items: center; font: 400 50px/1 'Rammetto One'; color: var(--ink); }
+.dial input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: none; text-align: center; font-size: 40px; color: transparent; caret-color: var(--dark); cursor: inherit; } .dial input::selection { background: rgb(27 43 214 / .15); color: transparent; }
+.dial input:focus { outline: 4px solid var(--dark); outline-offset: -4px; }
+.dial .more, .dial .less { grid-row: 2; border: 0; height: 40px; background: #e9e4f7; color: var(--ink); font-size: 17px; cursor: pointer; touch-action: manipulation; padding: 0; } .dial .less { grid-column: 1; border-radius: 0 0 0 3px; } .dial .more { grid-column: 2; border-left: 2px solid var(--white); border-radius: 0 0 3px 0; } .dial button:active { background: #cfc6f0; }
+
+#tag { position: absolute; top: 20px; right: 20px; font-weight: 700; font-size: 18px; padding: 8px 14px 9px; rotate: 1.2deg; }
+#peer { position: absolute; top: 20px; left: 20px; font-size: 17px; padding: 8px 14px 9px; min-height: 44px; cursor: pointer; rotate: -1deg; } #peer:hover { background: #fff; }
+.delta { position: absolute; right: 8px; top: 100%; font: 400 34px/1.1 'Rammetto One'; color: var(--white); text-shadow: 0 3px 0 rgb(23 16 58 / .4); white-space: nowrap; animation: fall 2.6s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+@keyframes fall { 0% { transform: translateY(-26px) scale(.4); opacity: 0; } 14% { transform: translateY(8px) scale(1); opacity: 1; } 78% { transform: translateY(8px); opacity: 1; } 100% { transform: translateY(44px); opacity: 0; } }
+[hidden] { display: none !important; }
+
+#after { max-width: 760px; margin: 0 auto; padding: 60px 24px 130px; }
+#after details { background: var(--white); margin: 0 0 14px; border-radius: 3px; filter: var(--lift); }
+#after summary { cursor: pointer; padding: 16px 22px; font-weight: 700; font-size: 21px; list-style: none; display: flex; justify-content: space-between; gap: 14px; align-items: center; } #after summary::-webkit-details-marker { display: none; } #after summary::after { content: '+'; font: 400 24px/1.2 'Rammetto One'; color: var(--ink); } #after details[open] summary::after { content: '−'; }
+#after details > div { padding: 0 22px 18px; } #after details p { margin: 0 0 12px; max-width: 62ch; } #after details a { color: var(--ink); } #after li { margin: 0 0 8px; } #after ul { padding-left: 20px; margin: 0; }
+now-you-know { display: block; margin-top: 46px; color: var(--dark); }
+@media (prefers-reduced-motion: reduce) { html, .strip-btn { transition: none; } .delta { animation-timing-function: linear; } }
+
+@media (max-aspect-ratio: 4/5) {
+  #dock { bottom: 78px; }
+  .dials { flex-direction: column; gap: 14px; } .dials .row { gap: 12px; }
+  .dial .face { height: 78px; } .dial { width: 112px; } .outof { font-size: 23px; }
+  .strip-btn { font-size: 21px; padding: 13px 22px 15px; min-height: 54px; } .cards { flex-direction: column; align-items: stretch; gap: 11px; }
+  #tag { top: 10px; right: 10px; font-size: 16px; padding: 6px 10px; } #peer { top: 8px; left: 10px; font-size: 15px; padding: 6px 10px; max-width: calc(100vw - 150px); text-align: left; line-height: 1.2; }
+}
+@media (max-width: 359px) { .dials .row { gap: 8px; } .dial { width: 98px; } .outof { font-size: 19px; } }
+/* a phone on its side: the controls move next to the book */
+@media (max-height: 519px) and (orientation: landscape) {
+  #dock { left: auto; right: 14px; width: 270px; bottom: 0; top: 52px; align-items: center; padding: 0; }
+  .dials { flex-direction: column; gap: 16px; } .dials .row { gap: 10px; } .dial { width: 90px; } .dial .face { height: 76px; } .outof { font-size: 18px; }
+  .cards { flex-direction: column; align-items: stretch; gap: 11px; } .strip-btn { font-size: 20px; padding: 12px 20px 14px; min-height: 50px; }
+  #tag { top: 10px; right: 14px; font-size: 16px; } #peer { top: 10px; left: 10px; font-size: 14px; max-width: 120px; line-height: 1.2; text-align: left; } .delta { right: auto; left: -70px; top: 0; }
+}

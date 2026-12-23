@@ -1,0 +1,28 @@
+{
+  "name": "one-student-textbook",
+  "version": "1.0.0",
+  "description": "A pop-up book about chance that re-cuts itself from your answers",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Amogh Sai Krishnan",
+  "scripts": {
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "real": "node research/real-answers.ts",
+    "simulate": "node research/simulate.ts"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/andika": "^5.3.1",
+    "@fontsource/rammetto-one": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

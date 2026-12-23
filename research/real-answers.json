@@ -1,0 +1,271 @@
+{
+ "people": 504,
+ "finished": 345,
+ "coverage": {
+  "answered": 9676,
+  "wrong": 1547,
+  "named": 807,
+  "share": 0.5216548157724629,
+  "coincidence": 0.17041412984507806,
+  "tenfold": 37,
+  "by": {
+   "another number": 251,
+   "forgot-not": 158,
+   "just-one": 121,
+   "average": 110,
+   "forgot-not + average": 27,
+   "against": 23,
+   "adds-up": 22,
+   "times-for-or": 11,
+   "average + just-one": 10,
+   "another number + adds-up": 10,
+   "just-one + just-one": 9,
+   "forgot-not + just-one": 7,
+   "another number + forgot-not": 7,
+   "times-for-or + adds-up": 7,
+   "another number + another number": 6,
+   "against + forgot-not": 5
+  }
+ },
+ "model": {
+  "strong": 0.9136709608775426,
+  "skills": [
+   {
+    "id": "count",
+    "needs": [],
+    "know": [
+     0.35719947098712623,
+     0.995
+    ]
+   },
+   {
+    "id": "not",
+    "needs": [],
+    "know": [
+     0.593208390983736,
+     0.995
+    ]
+   },
+   {
+    "id": "either",
+    "needs": [],
+    "know": [
+     0.5110446616491736,
+     0.995
+    ]
+   },
+   {
+    "id": "both",
+    "needs": [],
+    "know": [
+     0.028349418446268378,
+     0.8237269749438717
+    ]
+   }
+  ],
+  "ideas": [
+   {
+    "id": "against",
+    "skill": "count",
+    "rate": [
+     0.01117926660094507,
+     0.002
+    ]
+   },
+   {
+    "id": "evens",
+    "skill": "count",
+    "rate": [
+     0.01283402340049649,
+     0.002
+    ]
+   },
+   {
+    "id": "forgot-not",
+    "skill": "not",
+    "rate": [
+     0.03817372844414191,
+     0.002332198935390857
+    ]
+   },
+   {
+    "id": "average",
+    "skill": "both",
+    "rate": [
+     0.2124728963227189,
+     0.012105842242739398
+    ]
+   },
+   {
+    "id": "adds-up",
+    "skill": "both",
+    "rate": [
+     0.01811405531405875,
+     0.002
+    ]
+   },
+   {
+    "id": "just-one",
+    "skill": "both",
+    "rate": [
+     0.18082873188775084,
+     0.015613464694313186
+    ]
+   },
+   {
+    "id": "times-for-or",
+    "skill": "either",
+    "rate": [
+     0.08918580474989964,
+     0.002
+    ]
+   }
+  ],
+  "habits": {
+   "slip": 0.08844500000000001,
+   "guess": 0.1995,
+   "pull": 0.45000000000000007
+  }
+ },
+ "reading": {
+  "count": {
+   "before": 0.9696693757216763,
+   "after": 0.9609994981419757,
+   "learned": -0.2858456687255428
+  },
+  "not": {
+   "before": 0.9785055300006058,
+   "after": 0.9430279239114709,
+   "learned": -1.6505457492152527
+  },
+  "either": {
+   "before": 0.9700874634307597,
+   "after": 0.9514770367486007,
+   "learned": -0.6221614351922413
+  },
+  "both": {
+   "before": 0.7832410064944728,
+   "after": 0.8490817907514061,
+   "learned": 0.30375110712651654
+  }
+ },
+ "before": {
+  "answers": 5631,
+  "logLossBook": 0.746191644546892,
+  "logLossPopular": 0.760343559138765,
+  "brierBook": 0.12085983659291209,
+  "brierPopular": 0.14408731628861482,
+  "namedWrong": 586,
+  "exactWrongBook": 0.3412969283276451,
+  "exactWrongPopular": 0.3191126279863481,
+  "honest": [
+   {
+    "n": 69,
+    "said": 0.06,
+    "was": 0.188
+   },
+   {
+    "n": 216,
+    "said": 0.161,
+    "was": 0.069
+   },
+   {
+    "n": 140,
+    "said": 0.24,
+    "was": 0.179
+   },
+   {
+    "n": 105,
+    "said": 0.359,
+    "was": 0.619
+   },
+   {
+    "n": 98,
+    "said": 0.448,
+    "was": 0.561
+   },
+   {
+    "n": 101,
+    "said": 0.543,
+    "was": 0.693
+   },
+   {
+    "n": 94,
+    "said": 0.657,
+    "was": 0.745
+   },
+   {
+    "n": 678,
+    "said": 0.759,
+    "was": 0.813
+   },
+   {
+    "n": 1935,
+    "said": 0.837,
+    "was": 0.853
+   },
+   {
+    "n": 2195,
+    "said": 0.914,
+    "was": 0.908
+   }
+  ]
+ },
+ "after": {
+  "answers": 4045,
+  "logLossBook": 0.4681105547980047,
+  "logLossPopular": 0.4675492508304466,
+  "brierBook": 0.07830227659466427,
+  "brierPopular": 0.08874142241459396,
+  "namedWrong": 221,
+  "exactWrongBook": 0.3665158371040724,
+  "exactWrongPopular": 0.4434389140271493,
+  "honest": [
+   {
+    "n": 31,
+    "said": 0.15,
+    "was": 0.258
+   },
+   {
+    "n": 30,
+    "said": 0.256,
+    "was": 0.3
+   },
+   {
+    "n": 60,
+    "said": 0.354,
+    "was": 0.4
+   },
+   {
+    "n": 73,
+    "said": 0.452,
+    "was": 0.438
+   },
+   {
+    "n": 45,
+    "said": 0.553,
+    "was": 0.644
+   },
+   {
+    "n": 61,
+    "said": 0.649,
+    "was": 0.803
+   },
+   {
+    "n": 83,
+    "said": 0.761,
+    "was": 0.771
+   },
+   {
+    "n": 751,
+    "said": 0.876,
+    "was": 0.919
+   },
+   {
+    "n": 2908,
+    "said": 0.944,
+    "was": 0.934
+   }
+  ]
+ }
+}

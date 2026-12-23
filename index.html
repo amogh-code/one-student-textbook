@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One-Student Textbook</title>
+<meta name="description" content="A pop-up book about chance that adds and tears out its own pages as you answer.">
+<meta name="author" content="Amogh Sai Krishnan">
+<meta name="theme-color" content="#ff8fb8">
+<meta property="og:title" content="One-Student Textbook">
+<meta property="og:description" content="A pop-up book about chance that rewrites itself from your answers.">
+<meta property="og:image" content="https://amogh-code.github.io/one-student-textbook/pictures/cover.jpg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+  <section id="book" aria-label="A pop-up book about chance">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <h1 class="unseen">One-Student Textbook: a pop-up book about chance</h1>
+    <p id="said" class="unseen" aria-live="polite"></p>
+    <div id="tag" hidden><span></span></div>
+    <button id="peer" type="button" data-touch hidden>Watch it read someone else</button>
+    <div id="dock"></div>
+    <noscript>This book folds itself with JavaScript. Please turn it on.</noscript>
+  </section>
+  <section id="after">
+    <!-- details -->
+    <now-you-know>
+      <p>A wrong answer is often the right answer to another question.</p>
+      <p>Ten coins land 70% heads or more 17 times in 100. A hundred coins do it 4 times in 100,000.</p>
+      <p>Tell a friend: two coins land one of each half the time, not a third.</p>
+    </now-you-know>
+  </section>
+</main>
+<script src="book.js" type="module"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>

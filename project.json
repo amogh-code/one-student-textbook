@@ -1,0 +1,53 @@
+{
+  "title": "One-Student Textbook",
+  "words": "Self-cutting book",
+  "what": [
+    "A pop-up book about chance that adds and tears out its own pages as you answer.",
+    "It is for anyone who ever felt dumb at probability. It goes from one bag of marbles to Bayes' theorem in one sitting.",
+    "When you get something wrong, it finds the question your answer is right for, and shows you that one first."
+  ],
+  "pictures": [
+    { "src": "pictures/cover.jpg", "say": "The first page. Tap the bag" },
+    { "src": "pictures/people.jpg", "say": "Send everyone else home, then count" },
+    { "src": "pictures/pages.jpg", "say": "Pages you don't need fly out" },
+    { "src": "pictures/doors.jpg", "say": "Three doors, every way it can go" },
+    { "src": "pictures/bell.jpg", "say": "Who the bell really rings for" }
+  ],
+  "use": [
+    "Tap the bag and pull out a marble.",
+    "Answer on the two paper dials: this many out of that many.",
+    "Watch the stack of pages under the book grow or shrink, then turn the page.",
+    "No time? Press \"Watch it read someone else\" and a pretend reader answers for you."
+  ],
+  "built": [
+    "Each question is a small program that can go wrong on purpose. The book runs it every possible way and looks for the ways that end at your exact answer, so it can tell adding from averaging from counting twice.",
+    "It keeps a crowd of 4,096 imaginary readers in memory. Each answer makes the ones who would not have said it count for less. That is Bayes' theorem, and the last page plays it back with your own numbers.",
+    "It picks the numbers in each question so that every wrong idea it knows leaves a different answer. That was the hard part: with careless numbers, two different mistakes look the same.",
+    "The book is drawn in 3D from cut-out shapes. Every piece has its own spring, pages bend as they turn, and the coloured edges are the real pages still to come."
+  ],
+  "stack": [
+    { "name": "TypeScript", "why": "the reader model, the page planner and all the pages" },
+    { "name": "three.js", "why": "draws the paper, the light and the shadows" },
+    { "name": "esbuild", "why": "packs it into one small site" },
+    { "name": "R package pks", "why": "real answers from 504 people to check the method on" }
+  ],
+  "research": [
+    { "text": "504 people solved 24 chance problems. The method could name the idea behind 52% of their 1,547 wrong answers; matching by luck would give 17%. It set how often the book expects slips and guesses.", "source": "Anselmi and Wickelmaier, University of Tübingen, 2010 (probability data in the pks package for R)", "url": "https://cran.r-project.org/package=pks" },
+    { "text": "Most students see 5-6 and 6-6 as equally likely with two dice, at every age tested. That page starts by expecting the mistake.", "source": "Fischbein and Schnarch, The evolution with age of probabilistic, intuitively based misconceptions, 1997", "url": "https://wwwg.uni-klu.ac.at/stochastik.schule/IEJME_FINAL_IEJME_FINAL/P05/Fischbein_Schnarch_1997.pdf" },
+    { "text": "One in three of 590 students swapped 'of the hats, who has an umbrella' with 'of the umbrellas, who has a hat'. So the book shows both questions side by side.", "source": "Díaz and Batanero, students' conditional probability reasoning", "url": "https://fpce.uc.pt/iase-web/documents/papers/isi56/CPM81_Diaz.pdf" },
+    { "text": "At a teaching hospital in 1978, 27 of 60 trusted the test far too much and 11 of 60 were right. The bell page is that problem with paper people.", "source": "Casscells and others, 1978, as retold in this paper", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4955674" },
+    { "text": "Texts that name a wrong idea and then answer it teach better than plain ones across 33 studies. So every wrong answer gets its own page.", "source": "Schroeder and Kucera, Refutation Text Facilitates Learning, 2022", "url": "https://link.springer.com/article/10.1007/s10648-021-09656-z" }
+  ],
+  "limits": [
+    "No class or student has tested it, so there is no proof yet that it teaches better than a normal book.",
+    "It cannot guess your exact wrong number better than simply naming the most common one: 37% against 44% on the real answers.",
+    "Some starting numbers come from studies. The rest are guesses that your own answers soon outweigh.",
+    "It covers eleven ideas, in English only.",
+    "It was checked in desktop Chrome at laptop and phone sizes, not yet on a real phone."
+  ],
+  "know": [
+    "A wrong answer is often the right answer to another question.",
+    "Ten coins land 70% heads or more 17 times in 100. A hundred coins do it 4 times in 100,000.",
+    "Tell a friend: two coins land one of each half the time, not a third."
+  ]
+}
