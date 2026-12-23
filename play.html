@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One-Student Textbook: the book</title>
+<meta name="description" content="A pop-up book about chance that adds and tears out its own pages as you answer.">
+<meta name="author" content="Amogh Sai Krishnan">
+<meta name="theme-color" content="#d670a5">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rammetto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+  <section id="book" aria-label="A pop-up book about chance">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <h1 class="unseen">One-Student Textbook: a pop-up book about chance</h1>
+    <p id="said" class="unseen" aria-live="polite"></p>
+    <div id="bar">
+      <button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="list" data-touch hidden><i></i><i></i><i></i></button>
+      <button id="peer" type="button" data-touch hidden>Watch it read someone else</button>
+    </div>
+    <nav id="list" aria-label="Menu" hidden>
+      <button id="demo" type="button">Watch it read someone else</button>
+      <button id="again" type="button">Start a new copy</button>
+      <a href="how.html">How it works</a>
+      <a href="./">Start page</a>
+      <p class="keys"><kbd>T</kbd> toss or spin <kbd>→</kbd> turn the page</p>
+    </nav>
+    <div id="tag" hidden><span></span></div>
+    <div id="dock"></div>
+    <div id="veil">
+      <div class="shut" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h2>Unfolding your book</h2>
+      <p></p>
+      <a class="strip-btn main" href="play.html">Try again</a>
+      <a class="plain" href="how.html">Read how it works instead</a>
+    </div>
+    <noscript><div class="flat">This book folds itself with JavaScript. Please turn it on, then reload.</div></noscript>
+  </section>
+  <section id="after">
+    <now-you-know>
+      <p>A wrong answer is often the right answer to another question.</p>
+      <p>Ten coins land 70% heads or more 17 times in 100. A hundred coins do it 4 times in 100,000.</p>
+      <p>Tell a friend: two coins land one of each half the time, not a third.</p>
+    </now-you-know>
+  </section>
+</main>
+<script>
+// If the book itself never arrives, say so instead of showing an empty table.
+(function () {
+  var stuck = function (title, text) { var v = document.getElementById('veil'); if (v.hidden || v.className === 'stuck') return; v.className = 'stuck'; v.querySelector('h2').textContent = title; v.querySelector('p').textContent = text; };
+  window.bookFailed = function () { stuck('The book didn’t arrive.', 'Check your connection, then try again.'); };
+  setTimeout(function () { stuck('Still on its way.', 'The connection is slow. Wait a little, or try again.'); }, 15000);
+})();
+</script>
+<script src="book.js" type="module" onerror="bookFailed()"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>
