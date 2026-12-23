@@ -17,7 +17,11 @@ There is no AI service or language model in it. Everything runs in your browser.
 | Questions that can go wrong | `src/engine/mind.ts`, `src/book/topics.ts` | Each question is a small program with forks: the right way, then the known wrong ways. Running every path gives every answer a reason. |
 | The crowd | `src/engine/readers.ts` | 4,096 imaginary readers. Each answer re-weighs them. It also scores how much a question would reveal, so the book can pick the best numbers. |
 | The editor | `src/engine/editor.ts` | Plans the pages still to come, again after every answer. |
-| The paper | `src/app/stage.ts`, `src/app/paper.ts` | The 3D book: cut-out pieces on springs, bending pages, real shadows. |
+| The paper | `src/app/stage.ts`, `src/app/paper.ts`, `src/app/batch.ts` | The 3D book: cut-out pieces on springs, bending pages, real shadows. Pieces of one shape are drawn together, and a slow device gets fewer pixels, not fewer frames. |
+| The controls | `src/app/dock.ts` | Two sets: a paper number pad under your thumb on a phone, and typing, arrows and Enter on a laptop. |
+| Your place | `src/app/keep.ts` | Only the seed and your answers are kept, on your device. The book is read again in a blink to get back to your page. |
+
+Three pages: `index.html` is the start page, `play.html` is the book, `how.html` says how it works and what is not proven. The films on the start page are recorded from the real book by `tools/pictures.mjs`.
 
 ## Does it work on real people?
 
@@ -39,7 +43,8 @@ On simulated readers who only make the mistakes the book knows, it names the rig
 - No class or student has tested it, so there is no proof yet that it teaches better than a normal book.
 - Some starting rates come from studies. The rest are guesses. `src/book/model.ts` marks which is which.
 - Eleven ideas, English only.
-- Not tried on a real phone yet.
+- Tested in Chrome at laptop and phone sizes. Not yet on a real phone, in Safari or in Firefox.
+- "About 20 minutes" is a guess. Nobody has been timed.
 
 ## Run it
 

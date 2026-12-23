@@ -3,37 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if(location.search||location.hash)location.replace('play.html'+location.search+location.hash)</script>
 <title>One-Student Textbook</title>
 <meta name="description" content="A pop-up book about chance that adds and tears out its own pages as you answer.">
 <meta name="author" content="Amogh Sai Krishnan">
-<meta name="theme-color" content="#ff8fb8">
 <meta property="og:title" content="One-Student Textbook">
-<meta property="og:description" content="A pop-up book about chance that rewrites itself from your answers.">
+<meta property="og:description" content="A pop-up book about chance that adds and tears out its own pages as you answer.">
 <meta property="og:image" content="https://amogh-code.github.io/one-student-textbook/pictures/cover.jpg">
+<meta name="theme-color" content="#d670a5">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="book.css">
+<link rel="preload" href="fonts/rammetto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pages.css">
 </head>
-<body>
+<body class="start">
 <main>
-  <section id="book" aria-label="A pop-up book about chance">
-    <canvas id="c" aria-hidden="true"></canvas>
-    <h1 class="unseen">One-Student Textbook: a pop-up book about chance</h1>
-    <p id="said" class="unseen" aria-live="polite"></p>
-    <div id="tag" hidden><span></span></div>
-    <button id="peer" type="button" data-touch hidden>Watch it read someone else</button>
-    <div id="dock"></div>
-    <noscript>This book folds itself with JavaScript. Please turn it on.</noscript>
+  <section class="leaf hero" style="--sheet:#d670a5">
+    <h1 class="unseen">One-Student Textbook</h1>
+    <a class="cover" href="play.html" tabindex="-1" aria-hidden="true"><picture><source media="(max-width: 820px)" srcset="start/hero-p.webp" width="754" height="648"><img src="start/hero.webp" width="1515" height="1304" alt="" fetchpriority="high"></picture></a>
+    <div class="words">
+      <p class="lead">A pop-up book about chance that adds and tears out its own pages as you answer.</p>
+      <div class="begin"><a id="start" class="strip main big" href="play.html" data-touch>Start</a><span class="enter">or press <kbd>Enter</kbd></span></div>
+      <p class="skip"><a id="skip" href="play.html?watch">Watch it read someone else</a></p>
+      <ul class="facts"><li>About 20 minutes</li><li>Phone or laptop</li><li>No sign-up</li></ul>
+    </div>
   </section>
-  <section id="after">
-    <!-- details -->
-    <now-you-know>
-      <p>A wrong answer is often the right answer to another question.</p>
-      <p>Ten coins land 70% heads or more 17 times in 100. A hundred coins do it 4 times in 100,000.</p>
-      <p>Tell a friend: two coins land one of each half the time, not a third.</p>
-    </now-you-know>
+
+  <section class="leaf two" style="--sheet:#6fd3c1">
+    <div>
+      <h2>What is chance?</h2>
+      <p class="line">Counting. The ways you want, out of all the ways it could go.</p>
+      <p class="ask" id="ask">Toss two coins. How often do you get one smile and one swirl?</p>
+      <div class="guess" role="group" aria-labelledby="ask"><button type="button" data-guess="4">1 out of 4</button><button type="button" data-guess="3">1 out of 3</button><button type="button" data-guess="2">1 out of 2</button></div>
+      <p class="reply" aria-live="polite"></p>
+    </div>
+    <div class="toss" id="toss"></div>
+  </section>
+
+  <section class="leaf take" style="--sheet:#ffc93c">
+    <p class="mark">Our take</p>
+    <h2>Every wrong answer is the right answer to a different question.</h2>
+    <p class="line">Most books mark it wrong and move on. This one shows you which question.</p>
+    <div class="swap">
+      <p class="bagful">3 blue marbles, 5 white. How much is blue?</p>
+      <div class="marbles is5" id="marbles" aria-hidden="true"></div>
+      <div class="guess" role="group" aria-label="Two answers"><button type="button" data-m="5" aria-pressed="true">3 out of 5</button><button type="button" data-m="8" aria-pressed="false">3 out of 8</button></div>
+      <p class="reply" id="which" aria-live="polite">Right, if you mean blue against white.</p>
+    </div>
+  </section>
+
+  <section class="leaf do" style="--sheet:#b79bff">
+    <h2>What you do</h2>
+    <ol class="steps" id="steps">
+      <li class="on"><button type="button"><b>Reach in, spin, toss.</b></button><video muted playsinline preload="none" poster="start/1.webp" data-src="start/1" width="1180" height="740" aria-label="A hand taps the paper bag and a marble jumps out"></video></li>
+      <li><button type="button"><b>Say how often.</b></button><video muted playsinline preload="none" poster="start/2.webp" data-src="start/2" width="1180" height="740" aria-label="3 out of 8 is typed on two paper dials and the marbles line up to show it"></video></li>
+      <li><button type="button"><b>Watch the book change.</b></button><video muted playsinline preload="none" poster="start/3.webp" data-src="start/3" width="1180" height="740" aria-label="After 3 out of 5 a new page slides in, turns, and shows the question that answer fits"></video></li>
+    </ol>
+  </section>
+
+  <section class="leaf two end" style="--sheet:#8fb4ff">
+    <div>
+      <h2>You leave with a copy cut to fit you.</h2>
+      <p class="line">And the answer to a question 49 of 60 people at a teaching hospital got wrong.</p>
+    </div>
+    <picture class="pop"><source media="(max-width: 820px)" srcset="start/end-p.webp"><img src="start/end.webp" alt="The last page: your copy of the book beside four other readers’ copies, each a different row of coloured pages" loading="lazy"></picture>
+  </section>
+
+  <section class="leaf know" style="--sheet:#ffd9a0">
+    <h2>Good to know</h2>
+    <div class="pair">
+      <div class="note"><h3>Checked</h3><p>Every answer is counted out in full. The way it reads mistakes was tried on 504 real people’s answers.</p></div>
+      <div class="note"><h3>Not proven</h3><p>No class has used it yet, so we can’t promise it teaches better than a normal book.</p></div>
+    </div>
+    <div class="begin"><a id="start2" class="strip main big" href="play.html" data-touch>Start</a><a class="strip big" href="how.html" data-touch>How it works</a></div>
   </section>
 </main>
-<script src="book.js" type="module"></script>
+<a id="go" class="strip main" href="play.html" data-touch hidden>Start</a>
+<script src="start.js" type="module"></script>
 <script src="https://amogh-code.github.io/signature.js" defer></script>
 </body>
 </html>

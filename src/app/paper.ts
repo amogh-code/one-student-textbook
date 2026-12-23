@@ -32,6 +32,11 @@ const smile = Array.from({ length: 12 }, (_, i) => { const a = Math.PI * (1.15 +
 
 // Small marks: one draw each, and no shadow of their own.
 const THIN = new Set(['glint', 'face', 'tail', 'eyes2', 'bagpatch', 'bellband', 'tyres']);
+/** A box whose top is part 0 and whose sides are part 1. */
+const block = () => {
+  const g = new T.BoxGeometry(0.94, 1, 0.94).translate(0, 0.5, 0), i = [...g.index!.array], top = i.splice(12, 6);
+  g.setIndex([...top, ...i]); g.clearGroups(); g.addGroup(0, 6, 0); g.addGroup(6, 30, 1); return g;
+};
 const cache = new Map<string, T.BufferGeometry>();
 const once = (k: string, f: () => T.BufferGeometry) => { let g = cache.get(k); if (!g) cache.set(k, (g = f())); return g; };
 
@@ -43,7 +48,8 @@ const tones: Record<string, [string, string, string, string]> = {
 export interface Part { mesh: T.Mesh; mat: T.MeshLambertMaterial; tint?: [string, string, string, string] }
 export interface Build { group: T.Group; mid: T.Group; tall: number; wide: number; parts: Part[]; hole: T.BufferGeometry | null; block?: boolean; hinge?: T.Group; wheel?: T.Group; cube?: T.Group; swing?: T.Group; faces?: T.Texture[] }
 
-const edge = new T.MeshLambertMaterial({ color: '#efe9df' });
+export const edge = new T.MeshLambertMaterial({ color: '#efe9df' });
+edge.userData.shared = true;
 export function build(p: Piece): Build {
   const group = new T.Group(), mid = new T.Group(); group.add(mid);
   const parts: Part[] = [];
@@ -83,7 +89,7 @@ export function build(p: Piece): Build {
     case 'tile': {
       // a block that grows out of the page
       const mat = new T.MeshLambertMaterial({ color: p.paper ?? WHITE }), side = new T.MeshLambertMaterial({ color: p.paper ?? '#e9e2d6' });
-      const mesh = new T.Mesh(once('block', () => new T.BoxGeometry(0.94, 1, 0.94).translate(0, 0.5, 0)), [side, side, mat, side, side, side]);
+      const mesh = new T.Mesh(once('block', block), [mat, side]);
       mesh.castShadow = mesh.receiveShadow = true; mid.add(mesh);
       const own: [string, string, string, string] = p.paper ? [p.paper, p.paper, p.paper, p.paper] : [WHITE, INK, SECOND, '#ffffff'];
       parts.push({ mesh, mat, tint: own }, { mesh, mat: side, tint: p.paper ? own : ['#e9e2d6', '#0f1ba0', '#a80060', '#ffffff'] });

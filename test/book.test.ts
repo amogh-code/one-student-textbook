@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newCopy, readAs, answerAs, strangers } from '../src/book/book.ts';
+import { reopen } from '../src/app/keep.ts';
 import { model } from '../src/book/model.ts';
 import { topics, type Beat, type Question } from '../src/book/topics.ts';
 import { youPage, copiesPage } from '../src/book/you.ts';
@@ -76,4 +77,17 @@ test('two hundred random readers all reach the last page of a sound book', () =>
 test('the pretend readers get four different books, and the last page can show them', () => {
   const b = strangers.map(s => readAs(s).pages.map(p => p.topic)); assert.equal(new Set(b.map(x => x.join())).size, 4);
   const page = copiesPage(b[0], strangers.map((s, i) => ({ name: s.name, pages: b[i] }))); page.pieces.forEach((p, i) => assert.ok(Math.abs(page.beat.pose(i, p).x) < 5.1));
+});
+
+test('a book you come back to is the same book, at the same page', () => {
+  for (const s of strangers) for (let run = 0; run < 12; run++) {
+    const seed = s.seed * 31 + run, copy = newCopy(seed), r = rng(seed), answers: string[] = []; let at = 0;
+    while (copy.ahead.length) {
+      const sheet = copy.turn(); at++;
+      if (sheet.kind === 'ask' || sheet.kind === 'again') { const a = answerAs(s, copy.now!.version!, r); answers.push(a); copy.hear(a); } else if (sheet.kind === 'mirror') copy.mended();
+      const back = reopen({ v: 2, seed, at, done: true, answers, words: [] }); assert.ok(back);
+      assert.deepEqual(back.copy.ahead, copy.ahead); assert.equal(back.copy.turned, copy.turned); assert.equal(back.copy.now?.version?.id, copy.now?.version?.id);
+    }
+  }
+  assert.equal(reopen({ v: 2, seed: 5, at: 4, done: true, answers: [], words: [] }), null); // a save that doesn't add up is dropped
 });

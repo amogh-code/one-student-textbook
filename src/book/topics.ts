@@ -73,29 +73,28 @@ const next = (a: number, b: number) => (): Question => {
   };
 };
 
-// ---------- list: two or three coins ----------
-const coins = (n: 2 | 3, k: number) => (): Question => {
-  const rows = 2 ** n, pieces: Piece[] = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) pieces.push({ kind: 'coin', face: ((r >> (n - 1 - c)) & 1) as 0 | 1 });
-  const heads = (r: number) => n - [...Array(n).keys()].reduce((s, c) => s + ((r >> c) & 1), 0), good = Array.from({ length: rows }, (_, r) => heads(r) === k);
-  const hits = good.filter(Boolean).length, wide = n === 2 ? 2 : 4, row = grid(rows, wide, n === 2 ? 4.6 : 2.55, n === 2 ? 2.6 : 2.4, 0, 3.4);
-  const place = (up: (r: number) => boolean): Pose => i => { const r = Math.floor(i / n), c = i % n, s = row(r); const w = n === 2 ? 1.75 : 0.76; return { x: s.x + (c - (n - 1) / 2) * w, z: s.z, up: up(r) ? 1 : 0, size: n === 2 ? 1.3 : 0.64, tone: up(r) ? 1 : 0 }; };
-  const kinds = [...Array(n + 1).keys()];
-  const byHeads: Pose = i => { const r = Math.floor(i / n), c = i % n, h = heads(r), first = kinds.map(x => [...Array(rows).keys()].find(q => heads(q) === x)!); const w = n === 2 ? 1.3 : 0.7;
-    return { x: (h - n / 2) * (n === 2 ? 3.2 : 2.5) + (c - (n - 1) / 2) * w, z: 3, up: h === k ? 1 : 0, size: n === 2 ? 1.05 : 0.6, tone: h === k ? 1 : 0, gone: first[h] !== r }; };
-  const say = n === 2 ? 'Two coins. One of each?' : `Three coins. ${k === 1 ? 'Just one head' : 'Just two heads'}?`;
+// ---------- list: three coins ----------
+const coins = (k: 1 | 2) => (): Question => {
+  const rows = 8, pieces: Piece[] = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < 3; c++) pieces.push({ kind: 'coin', face: ((r >> (2 - c)) & 1) as 0 | 1 });
+  const heads = (r: number) => 3 - [0, 1, 2].reduce((s, c) => s + ((r >> c) & 1), 0), good = Array.from({ length: rows }, (_, r) => heads(r) === k);
+  const hits = good.filter(Boolean).length, row = grid(rows, 4, 2.55, 2.4, 0, 3.4);
+  const every: Pose = i => { const r = Math.floor(i / 3), s = row(r); return { x: s.x + ((i % 3) - 1) * 0.76, z: s.z, up: good[r] ? 1 : 0, size: 0.64, tone: good[r] ? 1 : 0 }; };
+  // One of each kind you can see: no heads, one, two, three.
+  const first = [0, 1, 2, 3].map(h => [...Array(rows).keys()].find(r => heads(r) === h)!);
+  const byHeads: Pose = i => { const r = Math.floor(i / 3), h = heads(r); return { x: (h - 1.5) * 2.5 + ((i % 3) - 1) * 0.7, z: 3, up: h === k ? 1 : 0, size: 0.6, tone: h === k ? 1 : 0, gone: first[h] !== r }; };
   return {
-    topic: 'list', id: `coins-${n}-${k}`, pieces, loose: 'coins', say, note: 'Toss them. How often?',
-    ask: i => (i < n ? { x: (i - (n - 1) / 2) * (n === 2 ? 3.6 : 3), z: 3.1, up: 0, size: n === 2 ? 2.6 : 2.2 } : { x: 0, z: 3, gone: true }),
-    program: m => key(m.choose('list', frac(hits, rows), { idea: 'twins', to: frac(1, n + 1) }, ...(n === 3 ? [{ idea: 'evens', to: frac(1, 2) }] : []), { to: frac(1, rows) })),
-    right: { say: `${out(hits, rows)}. Yes.`, note: 'Every way it can land.', pose: place(r => good[r]) },
+    topic: 'list', id: `coins-3-${k}`, pieces, loose: 'coins', say: `Three coins. ${k === 1 ? 'Just one head' : 'Just two heads'}?`, note: 'Toss them. How often?',
+    ask: i => (i < 3 ? { x: (i - 1) * 3, z: 3.1, up: 0, size: 2.2 } : { x: 0, z: 3, gone: true }),
+    program: m => key(m.choose('list', frac(hits, rows), { idea: 'twins', to: frac(1, 4) }, { idea: 'evens', to: frac(1, 2) }, { to: frac(1, rows) })),
+    right: { say: `${out(hits, rows)}. Yes.`, note: 'Every way it can land.', pose: every },
     mirror: {
       twins: [
-        { say: `${Word(n + 1)} things you can see.`, note: n === 2 ? 'So 1 out of 3. Two coins fooled the great d’Alembert too.' : `So 1 out of ${n + 1}.`, pose: byHeads },
-        { say: n === 2 ? 'One of them can happen two ways.' : `One of them can happen ${word(hits)} ways.`, note: `${out(hits, rows)}.`, pose: place(r => good[r]) }],
-      ...(n === 3 && { evens: [
-        { say: `${out(1, 2)} is right for one coin.`, pose: i => (i < 2 ? { x: (i ? 1 : -1) * 1.5, z: 3, up: i ? 0 : 1, face: (i as 0 | 1), size: 1.7, tone: i ? 0 : 1 } : { x: 0, z: 3, gone: true }) },
-        { say: `Three coins can land ${word(rows)} ways.`, note: `${out(hits, rows)}.`, pose: place(r => good[r]) }] as [Beat, Beat] }),
+        { say: 'Four things you can see.', note: 'So 1 out of 4.', pose: byHeads },
+        { say: `One of them can happen ${word(hits)} ways.`, note: `${out(hits, rows)}.`, pose: every }],
+      evens: [
+        { say: `${out(1, 2)} is right for one coin.`, pose: i => (i < 2 ? { x: (i ? 1 : -1) * 1.8, z: 3, up: i ? 0 : 1, face: i as 0 | 1, size: 2, tone: i ? 0 : 1 } : { x: 0, z: 3, gone: true }) },
+        { say: `Three coins can land ${word(rows)} ways.`, note: `${out(hits, rows)}.`, pose: every }],
     },
   };
 };
@@ -333,7 +332,7 @@ const long = (): Question => {
 export const topics: Topic[] = [
   { id: 'count', name: 'The bag', paper: '#FF8FB8', versions: [bag(3, 5), bag(3, 4), bag(2, 5), bag(4, 6), bag(5, 3), bag(2, 7)] },
   { id: 'next', name: 'The next one', paper: '#FFC93C', versions: [next(3, 5), next(4, 5), next(3, 4), next(4, 3)] },
-  { id: 'list', name: 'Every way', paper: '#6FD3C1', versions: [coins(2, 1), coins(3, 1), coins(3, 2), dice(7), dice(9), dice(4), dice(5)] },
+  { id: 'list', name: 'Every way', paper: '#6FD3C1', versions: [coins(1), coins(2), dice(7), dice(9), dice(4), dice(5)] },
   { id: 'memory', name: 'The forgetful coin', paper: '#B79BFF', versions: [run(5), run(4), run(6)] },
   { id: 'both', name: 'Both', paper: '#FF9AA2', versions: [spins(1, 2, 1, 3), spins(1, 2, 2, 5), spins(2, 3, 2, 4), spins(1, 3, 3, 4), spins(2, 3, 3, 5)] },
   { id: 'either', name: 'Either', paper: '#9ED65C', versions: [either(10, 5, 4, 2), either(12, 6, 5, 2), either(10, 4, 5, 1), either(12, 7, 4, 3)] },

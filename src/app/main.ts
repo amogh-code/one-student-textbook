@@ -5,8 +5,9 @@ import { copiesPage, youPage } from '../book/you.ts';
 import { frac, key } from '../engine/frac.ts';
 import type { Sheet } from '../engine/editor.ts';
 import { rng } from '../engine/rng.ts';
-import { Dock, Stop } from './dock.ts';
-import { INK, WHITE } from './paper.ts';
+import { Dock, Stop, buzz, touch } from './dock.ts';
+import { forget, keep, kept, reopen } from './keep.ts';
+import { DARK, INK, WHITE } from './paper.ts';
 import { calm } from './spring.ts';
 import { Stage, type Thing } from './stage.ts';
 
@@ -17,11 +18,19 @@ const paperOf = (s: Sheet) => { if (s.kind === 'you') return '#ff9f8a'; if (s.ki
 const tableOf = (paper: string) => { const c = new T.Color(paper), h = { h: 0, s: 0, l: 0 }; c.getHSL(h); return '#' + c.setHSL((h.h + 0.975) % 1, Math.min(0.62, h.s * 0.62), Math.max(0.3, h.l * 0.66)).getHexString(); };
 const keyOf = (s: Sheet) => `${s.kind}:${s.topic}`;
 
-interface Reading { copy: Copy; seen: string[]; heard: boolean; opened: boolean; who?: Stranger & { r: () => number } }
-const stage = new Stage($('c') as HTMLCanvasElement), dock = new Dock($('dock'));
+/** Without 3D there is no book, so say so plainly and offer a way on. */
+function trouble(title: string, text: string) { const v = $('veil'); v.className = 'stuck'; v.querySelector('h2')!.textContent = title; v.querySelector('p')!.textContent = text; v.hidden = false; $('dock').inert = true; }
+function open3d(): Stage {
+  const c = $('c') as HTMLCanvasElement;
+  c.addEventListener('webglcontextlost', e => { e.preventDefault(); trouble('The page got creased.', 'Your place is kept. Open the book again to carry on.'); });
+  try { return new Stage(c); } catch (e) { trouble('This browser can’t fold 3D paper.', 'Try Chrome, Edge, Firefox or Safari, or turn on graphics acceleration in the settings.'); throw e; }
+}
+interface Reading { seed: number; copy: Copy; seen: string[]; heard: boolean; opened: boolean; who?: Stranger & { r: () => number } }
+const stage = open3d(), dock = new Dock($('dock'));
+const words = new Map<number, string>();
 let mine: Reading | null = null, now: Reading | null = null, run = 0;
 
-const fresh = (who?: Stranger): Reading => ({ copy: newCopy(who ? who.seed : 1 + Math.floor(Math.random() * 1e6)), seen: [], heard: false, opened: !!who, who: who && { ...who, knows: who.knows.slice(), holds: who.holds.slice(), r: rng(who.seed * 97) } });
+const fresh = (who?: Stranger, seed = who ? who.seed : 1 + Math.floor(Math.random() * 1e6)): Reading => ({ seed, copy: newCopy(seed), seen: [], heard: false, opened: !!who, who: who && { ...who, knows: who.knows.slice(), holds: who.holds.slice(), r: rng(who.seed * 97) } });
 const say = (b: { say: string; note?: string }) => { stage.say(b.say, b.note); $('said').textContent = `${b.say} ${b.note ?? ''}`; };
 const show = (b: Beat) => { say(b); stage.pose(b.pose); };
 const reading = (b: { say: string; note?: string }) => 1500 + (b.say.length + (b.note?.length ?? 0)) * 42;
@@ -58,31 +67,31 @@ stage.onTap = (i, t: Thing) => {
 stage.onPage = () => { if (dock.press) dock.press(); };
 
 // ---------- one page ----------
+const save = (r: Reading) => { if (!r.who && r.opened) keep({ v: 2, seed: r.seed, at: r.copy.turned, done: r.heard, answers: r.copy.memory.map(m => m.answer), words: r.copy.memory.map((_, i) => words.get(i) ?? '') }); };
 async function ask(r: Reading, s: Sheet) {
   const q = r.copy.now!.version!, who = r.who; stage.set(q.pieces, r.opened ? q.ask : (i, p) => { const s = q.ask(i, p); return p.kind === 'bag' ? { ...s, size: 1.45 } : s; }); toy = q.loose ?? 'none';
   if (!r.opened) {
     say({ say: 'Reach into the bag.' }); dock.reach(() => stage.onTap(stage.things.length - 1, stage.things.at(-1)!)); $('peer').hidden = false;
-    await dock.hold<void>(ok => { onPull = () => { onPull = null; setTimeout(ok, 500); }; }); r.opened = true; count(r); document.body.classList.add('open'); room();
+    await dock.hold<void>(ok => { onPull = () => { onPull = null; setTimeout(ok, 500); }; }); r.opened = true; count(r); save(r); document.body.classList.add('open'); $('peer').hidden = true; room();
   }
   say(q); stage.pose(q.ask); if (q.topic === 'bell') setTimeout(() => { const b = stage.things.at(-1); if (b?.p.kind === 'bell') { b.wob.v += 16; stage.wake(); } }, 1100);
   const auto = who ? answerAs(who, q, who.r) : undefined; if (who && q.loose === 'bag') setTimeout(() => stage.things.at(-1)?.p.kind === 'bag' && pullOne(stage.things.length - 1), 700);
   let answer: string, said: string;
   if (q.cards) { answer = await dock.cards(q.cards, auto); said = `“${q.cards.find(c => c.key === answer)!.label}”`; }
-  else { const [n, d] = await dock.dials(auto ? (auto.split('/').map(Number) as [number, number]) : undefined); answer = key(frac(n, d)); said = `${n}\u00a0out\u00a0of\u00a0${d}`; }
-  toy = 'none'; dock.clear(); const v = r.copy.hear(answer); r.heard = true; words.set(r.copy.memory.length - 1, said);
+  else { const [n, d] = await dock.dials(auto ? (auto.split('/').map(Number) as [number, number]) : undefined, r.copy.memory.length < 2 ? 'Type 1 / 2, then Enter' : ''); answer = key(frac(n, d)); said = `${n}\u00a0out\u00a0of\u00a0${d}`; }
+  toy = 'none'; dock.clear(); const v = r.copy.hear(answer); r.heard = true; words.set(r.copy.memory.length - 1, said); save(r);
   if (v.right) show(q.right);
   else say({ say: q.cards ? said.slice(1, -1) + '.' : `${said}.`, note: v.idea ? 'That’s the right answer to another question.' : 'The book can’t tell how you got there. It adds a page to show you.' });
   await dock.rest(v.right ? 900 : 700); const d = lay(true); count(r, d);
   if (v.right && v.skipped.length) { await dock.rest(1500); say({ say: `You won’t need ${v.skipped.map(t => `“${topics.find(x => x.id === t)!.name}”`).join(' or ')}.`, note: 'So the book tore it out.' }); }
   await dock.next(v.right ? 'Turn the page' : v.idea ? 'Which question?' : 'Show me', who ? 2600 : 0); void s;
 }
-const words = new Map<number, string>();
 
 async function mirror(r: Reading) {
   const q = r.copy.now!.version!, idea = r.copy.now!.idea, beats = idea ? q.mirror[idea] : null, who = r.who;
   if (beats) { stage.set(q.pieces, beats[0].pose); say(beats[0]); await dock.next('And mine?', who ? reading(beats[0]) : 0); show(beats[1]); }
   else { const b = { ...q.right, say: q.right.say.replace(' Yes.', '') }; stage.set(q.pieces, b.pose); say(b); }
-  r.copy.mended(); r.heard = true; if (who) { who.holds = who.holds.filter(h => h !== idea); if (!who.knows.includes(q.topic)) who.knows.push(q.topic); }
+  r.copy.mended(); r.heard = true; save(r); if (who) { who.holds = who.holds.filter(h => h !== idea); if (!who.knows.includes(q.topic)) who.knows.push(q.topic); }
   await dock.next(r.copy.ahead[0]?.kind === 'again' ? 'Let me try again' : 'Turn the page', who ? reading(beats ? beats[1] : q.right) : 0);
 }
 async function you(r: Reading) {
@@ -92,15 +101,24 @@ async function you(r: Reading) {
 async function copies(r: Reading) {
   const others = r.who ? COPIES.filter(c => c.name !== r.who!.name).concat() : COPIES, { pieces, beat } = copiesPage(r.seen, others.slice(0, 4));
   if (r.who) beat.say = `${r.who.name}’s copy came out at ${r.seen.length} pages.`; stage.set(pieces, beat.pose); say(beat);
-  const c = await dock.choose(r.who ? [['mine', 'Now my copy'], ['next', 'Watch another reader']] : [['again', 'Read a new copy'], ['next', 'Watch another reader']]);
-  if (c === 'again') { mine = null; void start(); } else if (c === 'mine') void start(); else { who = (who + 1) % strangers.length; void start(strangers[who]); }
+  let c = 'picture'; while (c === 'picture') { c = await dock.choose(r.who ? [['mine', 'Now my copy'], ['next', 'Watch another reader']] : [['again', 'Read a new copy'], ['picture', 'Keep a picture'], ['next', 'Watch another reader']]); if (c === 'picture') await picture(r); }
+  if (c === 'again') { forget(); mine = null; void start(); } else if (c === 'mine') void start(); else { who = (who + 1) % strangers.length; void start(strangers[who]); }
+}
+
+/** The last page as a picture: yours to keep or send. */
+async function picture(r: Reading) {
+  stage.draw(); const g = stage.r.domElement, c = document.createElement('canvas'), k = g.width / g.clientWidth, x = c.getContext('2d')!, top = 0, h = Math.round((g.clientHeight - stage.inset.bottom + 46) * k); c.width = g.width; c.height = h;
+  x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--table'); x.fillRect(0, 0, c.width, h); x.drawImage(g, 0, -top); x.fillStyle = DARK; x.font = `700 ${15 * k}px Andika`; x.textAlign = 'center'; x.fillText('amogh-code.github.io/one-student-textbook', c.width / 2, h - 16 * k);
+  const blob = await new Promise<Blob | null>(ok => c.toBlob(ok, 'image/png')); if (!blob) return; const file = new File([blob], `my-copy-${r.seen.length}-pages.png`, { type: 'image/png' });
+  try { if (touch() && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch { return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 // ---------- the whole book ----------
 async function read(r: Reading, resume: boolean, me: number) {
   while (me === run) {
-    if (!resume) { if (!r.copy.ahead.length) return; r.copy.turn(); r.heard = false; }
-    const s = r.copy.now!.sheet, paper = paperOf(s); if (!resume && s.topic !== 'you') r.seen.push(s.topic); toy = 'none'; dock.clear();
+    if (!resume) { if (!r.copy.ahead.length) return; r.copy.turn(); r.heard = false; save(r); }
+    const s = r.copy.now!.sheet, paper = paperOf(s); if (!resume) r.seen.push(s.topic); toy = 'none'; dock.clear();
     if (!r.opened || resume) { stage.clear(); stage.tint(paper); } document.documentElement.style.setProperty('--table', tableOf(paper)); document.documentElement.style.setProperty('--paper', paper);
     lay(resume ? false : r.opened); count(r); if (r.opened && !resume) await stage.turn(paper); if (me !== run) return; resume = false;
     if (s.kind === 'mirror') await mirror(r); else if (s.kind === 'you') await you(r); else if (s.kind === 'copies') { await copies(r); return; } else await ask(r, s);
@@ -108,20 +126,52 @@ async function read(r: Reading, resume: boolean, me: number) {
 }
 let who = 0;
 async function start(someone?: Stranger) {
-  const me = ++run; dock.cancel(); onPull = null; words.clear(); let resume = false;
-  if (someone) now = fresh(someone); else { resume = !!mine && !!mine.copy.now && !mine.heard; now = mine ??= fresh(); }
-  document.body.classList.toggle('demo', !!someone); document.body.classList.toggle('open', now.opened); const b = $('peer'); b.textContent = someone ? `${someone.name} is reading. Give me the book` : 'Watch it read someone else'; b.hidden = false; room();
-  try { await read(now, resume || !!someone && false, me); } catch (e) { if (!(e instanceof Stop)) throw e; }
+  const me = ++run; dock.cancel(); onPull = null; let resume = false;
+  if (someone) { words.clear(); now = fresh(someone); }
+  else {
+    if (now?.who) words.clear(); const k = kept(), old = k && reopen(k); // back to the page you were on, if there is one
+    if (k && old) { mine = { seed: k.seed, copy: old.copy, seen: old.seen, heard: k.done, opened: true }; words.clear(); k.words.forEach((w, i) => w && words.set(i, w)); } else mine = fresh();
+    now = mine; resume = !!now.copy.now && (!now.heard || !now.copy.ahead.length);
+    if (now.copy.now) { stage.clear(); stage.tint(paperOf(now.copy.now.sheet)); }
+  }
+  document.body.classList.toggle('demo', !!someone); document.body.classList.toggle('open', now.opened); const b = $('peer'); b.textContent = someone ? `${someone.name} is reading. Give me the book` : 'Watch it read someone else'; b.hidden = !someone && now.opened; $('menu').hidden = !!someone; shut(); room();
+  try { await read(now, resume, me); } catch (e) { if (!(e instanceof Stop)) throw e; }
 }
 $('peer').addEventListener('click', () => { if (now?.who) void start(); else void start(strangers[who]); });
 
+// ---------- the menu ----------
+const menu = $('menu') as HTMLButtonElement, list = $('list');
+function shut() { list.hidden = true; menu.setAttribute('aria-expanded', 'false'); }
+menu.addEventListener('click', () => { list.hidden = !list.hidden; menu.setAttribute('aria-expanded', String(!list.hidden)); });
+addEventListener('pointerdown', e => { if (list.hidden || list.contains(e.target as Node) || menu.contains(e.target as Node)) return; shut(); if (e.target === $('c')) e.stopPropagation(); }, true); // shutting the menu shouldn't also turn the page
+$('demo').addEventListener('click', () => void start(strangers[who]));
+$('again').addEventListener('click', () => { forget(); mine = null; void start(); });
+
+// ---------- a keyboard, on a laptop ----------
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !list.hidden) { shut(); menu.focus(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return; const at = document.activeElement, typing = at instanceof HTMLInputElement, onButton = at instanceof HTMLButtonElement || at instanceof HTMLAnchorElement || at?.tagName === 'SUMMARY';
+  if (e.key.toLowerCase() === 't') { const play = stage.things.map((t, i) => ({ t, i })).filter(o => !o.t.spot.gone && ['bag', 'coin', 'wheel', 'die', 'bell', 'door', 'person'].includes(o.t.p.kind)); if (play.length) { const { t, i } = play[Math.floor(Math.random() * play.length)]; if (!stage.onTap(i, t)) t.hop(); stage.wake(); e.preventDefault(); } return; }
+  if (typing || (onButton && e.key === 'Enter')) return; if (dock.key(e.key)) e.preventDefault();
+});
+stage.onSwipe = () => { if (dock.press) { buzz(14); dock.press(); } };
+
+// ---------- making room ----------
+interface Marks { tuck(on?: boolean): void }
+let below = false; // the reader has scrolled down to the end notes
 function room() { // keep the book clear of the words above and the controls below
-  const w = innerWidth, h = innerHeight, open = !now || now.opened, side = h < 520 && w > h;
-  stage.inset = side ? { top: 8, bottom: 8, left: 56, right: open ? 290 : 56 } : w / h < 0.8 ? { top: 58, bottom: open ? 280 : 100, left: 6, right: 6 } : { top: 22, bottom: open ? 176 : 84, left: 30, right: 30 };
-  (window as unknown as { Amogh?: { tuck(on?: boolean): void } }).Amogh?.tuck(side && open); stage.wake();
+  const w = innerWidth, h = innerHeight, open = !now || now.opened, side = h < 520 && w > h, tall = w / h < 0.8, foot = $('dock').firstElementChild as HTMLElement | null, need = foot ? foot.offsetHeight : 0;
+  stage.inset = side ? { top: 8, bottom: 8, left: 56, right: open ? 290 : 56 } : tall ? { top: 58, bottom: open ? Math.max(120, need + (touch() ? 68 : 94)) : 100, left: 6, right: 6 } : { top: 22, bottom: open ? 176 : 84, left: 30, right: 30 };
+  (window as unknown as { Amogh?: Marks }).Amogh?.tuck((side || (tall && touch())) && open && !below); stage.wake();
 }
-addEventListener('resize', room);
+dock.resized = room; addEventListener('resize', room);
 new IntersectionObserver(e => { if (e[0].isIntersecting) stage.wake(); }).observe($('book'));
-void Promise.all([document.fonts.load('60px "Rammetto One"', 'Reach'), document.fonts.load('700 30px Andika', 'Reach')]).then(() => { stage.foot.set(100); void start(); });
+new IntersectionObserver(e => { below = e[0].isIntersecting; room(); }, { rootMargin: '0px 0px -30% 0px' }).observe($('after'));
+
+const fonts = Promise.all([document.fonts.load('60px "Rammetto One"', 'Reach'), document.fonts.load('700 30px Andika', 'Reach')]).catch(() => null);
+void Promise.race([fonts, new Promise(ok => setTimeout(ok, 4000))]).then(() => {
+  const q = new URLSearchParams(location.search); if (q.has('new')) forget(); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+  stage.foot.set(100); void start(q.has('watch') ? strangers[who] : undefined); requestAnimationFrame(() => { $('veil').hidden = true; });
+});
 const testDice = rng(5);
-if (location.hash === '#test') Object.assign(window, { book: { stage, dock, calm, start, get now() { return now; }, strangers, topics, lay, say, answer: (i: number, card = false) => { const q = now!.copy.now!.version!, a = answerAs(strangers[i], q, testDice); return card ? q.cards!.findIndex(c => c.key === a) : a; } } });
+if (location.hash === '#test') Object.assign(window, { book: { stage, dock, calm, start, get now() { return now; }, strangers, topics, copiesPage, COPIES, lay, say, answer: (i: number, card = false) => { const q = now!.copy.now!.version!, a = answerAs(strangers[i], q, testDice); return card ? q.cards!.findIndex(c => c.key === a) : a; } } });

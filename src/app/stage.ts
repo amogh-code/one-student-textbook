@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Spring, calm } from './spring.ts';
 import { build, DARK, WHITE, type Build } from './paper.ts';
+import { Batch } from './batch.ts';
 import type { Piece, Pose, Spot } from '../book/scene.ts';
 
 let tip = 0.1; // how far back standing pieces lean, so they face the reader
@@ -10,7 +11,7 @@ const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 /** One piece of card on the page, with a spring on everything it can do. */
 class Thing {
   p: Piece; b: Build; root = new T.Group(); fold = new T.Group(); hole: T.Mesh | null = null;
-  x: Spring; z: Spring; y: Spring; up: Spring; size: Spring; open: Spring; flip: Spring; wob = new Spring(0, 160, 7);
+  x: Spring; z: Spring; y: Spring; up: Spring; size: Spring; open: Spring; flip: Spring; wob = new Spring(0, 160, 7); lift = new Spring(0, 210, 12); gone = false;
   hue: { mat: T.MeshLambertMaterial; tint: [string, string, string, string] }[] = []; tone = -1; mix = 1; from: T.Color[] = []; goal: T.Color[] = [];
   spot: Spot; raw: Spot; vy = 0; air = 0; peek = 0; spin = 0; turned = 0; roll: { t: number; a: T.Quaternion; b: T.Quaternion; axis: T.Vector3 } | null = null;
   rested: (() => void) | null = null;
@@ -36,7 +37,7 @@ class Thing {
   hop(v = 5) { if (this.air <= 0) { this.vy = v; this.air = 0.0001; } this.wob.v += (Math.random() < 0.5 ? -1 : 1) * 7; }
 
   step(dt: number): boolean {
-    let on = false; for (const s of [this.x, this.z, this.y, this.up, this.size, this.open, this.flip, this.wob]) on = s.step(dt) || on;
+    let on = false; for (const s of [this.x, this.z, this.y, this.up, this.size, this.open, this.flip, this.wob, this.lift]) on = s.step(dt) || on;
     if (this.air > 0 || this.vy) { this.vy -= 22 * dt; this.air += this.vy * dt; on = true; if (this.air <= 0) { this.air = 0; this.vy = this.vy < -2.4 ? -this.vy * 0.32 : 0; if (!this.vy) { this.rested?.(); this.rested = null; } } }
     if (this.peek > 0) { this.peek -= dt; on = true; if (this.peek <= 0) this.up.go(this.spot.up ?? 0); }
     if (this.b.wheel && Math.abs(this.spin) > 0) { this.turned += this.spin * dt; this.spin *= Math.exp(-1.0 * dt); if (Math.abs(this.spin) < 0.22) { this.spin = 0; this.wob.v += 2; } this.b.wheel.rotation.z = this.turned; on = true; }
@@ -46,15 +47,15 @@ class Thing {
   }
   private lay() {
     const s = Math.max(0, this.size.x), up = this.up.x, b = this.b, r = this.root; r.visible = s > 0.02; if (!r.visible) return;
-    r.position.set(this.x.x, this.y.x, this.z.x); r.scale.setScalar(s);
+    r.position.set(this.x.x, this.y.x, this.z.x); r.scale.setScalar(s); const air = this.air + this.lift.x * 0.16;
     if (b.block) {
-      const f = this.fold; f.position.y = this.air / s; f.rotation.z = this.wob.x * 0.12;
+      const f = this.fold; f.position.y = air / s; f.rotation.z = this.wob.x * 0.12;
       if (!b.cube) f.scale.set(1, Math.max(0.05, 0.07 + up * 0.62), 1);
       return;
     }
     const hinge = (b.tall / 2) * 0.92, u = clamp(up, -0.05, 1.25), ang = -(1 - u) * (Math.PI / 2) - tip * clamp(u, 0, 1);
-    this.fold.position.set(0, 0.02 + (this.air > 0 ? this.air / s : 0), hinge); this.fold.rotation.set(Math.min(0.15, ang), 0, 0);
-    b.group.rotation.z = this.wob.x * 0.16;
+    this.fold.position.set(0, 0.02 + air / s, hinge); this.fold.rotation.set(Math.min(0.15, ang), 0, 0);
+    b.group.rotation.z = this.wob.x * 0.16 + this.lift.x * 0.03;
     if (this.p.kind === 'coin') { b.mid.rotation.x = this.flip.x * Math.PI; }
     if (b.hinge) b.hinge.rotation.y = -this.open.x * 2.2 - Math.abs(this.wob.x) * 0.25;
     if (b.swing) b.swing.rotation.z = this.wob.x * 0.35;
@@ -69,12 +70,12 @@ export interface Layout { top: number; bottom: number; left: number; right: numb
 
 export class Stage {
   r: T.WebGLRenderer; scene = new T.Scene(); cam = new T.PerspectiveCamera(30, 1, 1, 120);
-  book = new T.Group(); wall = new T.Group(); floor: T.Mesh; back: T.Mesh; things: Thing[] = []; old: Thing[] = []; leaves: Leaf[] = []; words: Word[] = [];
+  book = new T.Group(); wall = new T.Group(); floor: T.Mesh; back: T.Mesh; things: Thing[] = []; old: Thing[] = []; batches: Batch[] = []; leaves: Leaf[] = []; words: Word[] = [];
   D = 6.4; zs = 1; W = 1; H = 1; inset: Layout = { top: 0, bottom: 0, left: 0, right: 0 };
   yaw = new Spring(0, 60, 9); nod = new Spring(0, 60, 9); sun: T.DirectionalLight; ground: T.Mesh; low = new Spring(0, 80, 14); foot = new Spring(0, 70, 15);
   holeMat = new T.MeshLambertMaterial({ color: '#888' });
   turning: { t: number; top: T.Mesh; under: T.Mesh; geo: T.BufferGeometry; done: () => void } | null = null;
-  dots: T.Mesh[] = []; paper = '#ffffff'; onTap: (i: number, t: Thing) => boolean = () => false; onPage: () => void = () => {};
+  dots: T.Mesh[] = []; paper = '#ffffff'; onTap: (i: number, t: Thing) => boolean = () => false; onPage: () => void = () => {}; onSwipe: () => void = () => {};
   raf = 0; last = 0; dead = 0; manual = false; private grain: T.Texture; private fit = '';
 
   constructor(canvas: HTMLCanvasElement) {
@@ -106,7 +107,7 @@ export class Stage {
   size(force = false) {
     const el = this.r.domElement, w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight, tall = w / h < 0.8, D = tall ? 8.4 : 6.4, key = [w, h, D, this.inset.top, this.inset.left, this.inset.right, this.foot.x.toFixed(1)].join();
     if (key === this.fit && !force) return; this.fit = key;
-    if (w !== this.W || h !== this.H) { this.W = w; this.H = h; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); this.r.setSize(w, h, false); }
+    if (w !== this.W || h !== this.H) { this.W = w; this.H = h; this.r.setPixelRatio(this.ratio); this.r.setSize(w, h, false); }
     tip = tall ? 0.42 : 0.12; if (D !== this.D || !this.floor.geometry.attributes.position) {
       this.D = D; this.zs = D / 6.4; const g = this.shape(); this.floor.geometry = g; this.floor.rotation.x = Math.PI / 2; this.floor.position.y = 0;
       this.back.geometry = this.shape(); this.back.position.z = -0.05;
@@ -166,9 +167,10 @@ export class Stage {
   }
 
   // ---------- the pieces ----------
-  clear() { for (const t of this.things) { t.go({ ...t.spot, gone: true }); this.old.push(t); } this.things = []; for (const d of this.dots) this.book.remove(d); this.dots = []; this.say(''); }
+  clear() { this.over = null; for (const t of this.things) { t.go({ ...t.spot, gone: true }); this.old.push(t); } this.things = []; for (const d of this.dots) this.book.remove(d); this.dots = []; this.say(''); }
   set(pieces: Piece[], pose: Pose) {
     this.things = pieces.map((p, i) => { const t = new Thing(p, pose(i, p), this.holeMat); t.root.userData.i = i; t.x.set(t.spot.x); t.z.set(t.spot.z * this.zs); this.book.add(t.root); return t; });
+    this.batches.push(new Batch(this.scene, this.things));
     this.pose(pose);
   }
   private aim(t: Thing, s: Spot, wait: number) { t.raw = s; t.go({ ...s, z: s.z * this.zs }, wait); }
@@ -217,19 +219,30 @@ export class Stage {
   }
 
   // ---------- touch ----------
+  private ray = new T.Raycaster(); private over: Thing | null = null; private seek: PointerEvent | null = null;
+  /** The piece under a point on the screen. */
+  private at(e: { clientX: number; clientY: number }): number {
+    this.scene.updateMatrixWorld(); const b = this.r.domElement.getBoundingClientRect(), ray = this.ray; ray.layers.enableAll();
+    ray.setFromCamera(new T.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), this.cam);
+    let o: T.Object3D | null = ray.intersectObjects(this.things.filter(t => t.root.visible).map(t => t.fold), true)[0]?.object ?? null;
+    while (o && o.userData.i === undefined) o = o.parent; return o ? (o.userData.i as number) : -1;
+  }
+  private hover() { // with a mouse, pieces lift a little to meet it
+    if (!this.seek) return; const i = this.at(this.seek), t = i < 0 ? null : this.things[i]; this.seek = null;
+    if (t === this.over) return; this.over?.lift.go(0); this.over = t; t?.lift.go(1); this.r.domElement.style.cursor = t ? 'pointer' : '';
+  }
   private touch(el: HTMLCanvasElement) {
-    let sx = 0, sy = 0, on = false, moved = false, y0 = 0; const ray = new T.Raycaster();
+    let sx = 0, sy = 0, on = false, moved = false, y0 = 0;
     el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; on = true; moved = false; y0 = this.yaw.to; });
     addEventListener('pointermove', e => {
-      if (!on) { if (e.pointerType === 'mouse' && e.target === el) { this.yaw.go(((e.clientX / this.W) * 2 - 1) * 0.045); this.nod.go(((e.clientY / this.H) * 2 - 1) * 0.02); this.wake(); } return; }
-      const dx = e.clientX - sx; if (Math.hypot(dx, e.clientY - sy) > 9) moved = true; if (moved) { this.yaw.go(clamp(y0 + dx / this.W * 1.5, -0.55, 0.55)); this.wake(); }
+      if (!on) { if (e.pointerType === 'mouse' && e.target === el) { this.seek = e; this.yaw.go(((e.clientX / this.W) * 2 - 1) * 0.045); this.nod.go(((e.clientY / this.H) * 2 - 1) * 0.02); this.wake(); } return; }
+      const dx = e.clientX - sx; if (Math.hypot(dx, e.clientY - sy) > 9) moved = true; if (moved) { this.yaw.go(clamp(y0 + dx / this.W * (e.pointerType === 'touch' ? 0.8 : 1.5), -0.55, 0.55)); this.wake(); }
     });
+    el.addEventListener('pointerleave', () => { this.over?.lift.go(0); this.over = null; this.seek = null; this.wake(); });
     const up = (e: PointerEvent) => {
-      if (!on) return; on = false; this.yaw.go(0); this.wake(); if (moved || e.type === 'pointercancel') return;
-      this.scene.updateMatrixWorld(); const b = el.getBoundingClientRect(); ray.setFromCamera(new T.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), this.cam);
-      const hit = ray.intersectObjects(this.things.filter(t => t.root.visible).map(t => t.fold), true)[0];
-      if (hit) { let o: T.Object3D | null = hit.object; while (o && o.userData.i === undefined) o = o.parent; if (o) { const i = o.userData.i as number, t = this.things[i]; if (!this.onTap(i, t)) t.hop(); this.wake(); return; } }
-      this.onPage();
+      if (!on) return; on = false; this.yaw.go(0); this.wake(); if (e.type === 'pointercancel') return;
+      if (moved) { const dx = e.clientX - sx; if (e.pointerType === 'touch' && dx < -56 && -dx > Math.abs(e.clientY - sy) * 1.4) this.onSwipe(); return; }
+      const i = this.at(e); if (i >= 0) { const t = this.things[i]; if (!this.onTap(i, t)) t.hop(); this.wake(); return; } this.onPage();
     };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
@@ -237,9 +250,23 @@ export class Stage {
   // ---------- time ----------
   wake() { this.dead = 0; if (!this.raf && !this.manual) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } }
   private frame = (now: number) => {
-    this.raf = 0; const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; const on = this.step(dt); this.r.render(this.scene, this.cam);
+    this.raf = 0; const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.hover(); const on = this.step(dt); this.draw(); this.pace(dt);
     this.dead = on ? 0 : this.dead + 1; if (this.dead < 4) this.raf = requestAnimationFrame(this.frame);
   };
+  draw() {
+    this.book.updateMatrixWorld(); this.batches = this.batches.filter(b => b.sync()); this.r.render(this.scene, this.cam);
+  }
+  /** If this device can't keep up, draw fewer pixels rather than fewer frames. */
+  private slow = 0; private fast = 0; ratio = Math.min(typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, 2);
+  private pace(dt: number) {
+    if (dt >= 0.05) return; if (dt > 0.0205) this.slow++; else this.fast++;
+    if (this.slow + this.fast < 50) return;
+    if (this.slow > 25) {
+      if (this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.35); this.r.setPixelRatio(this.ratio); this.r.setSize(this.W, this.H, false); }
+      else if (this.sun.shadow.mapSize.x > 1024) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    }
+    this.slow = this.fast = 0;
+  }
   step(dt: number): boolean {
     let on = false; const n = Math.max(1, Math.ceil(dt / 0.009)), h = dt / n; if (this.foot.to !== this.inset.bottom) this.foot.go(this.inset.bottom); this.size();
     for (let q = 0; q < n; q++) {
@@ -248,7 +275,7 @@ export class Stage {
       for (const w of this.words) on = w.pop.step(h) || on;
       for (const l of this.leaves) { if (l.out) { l.out.t += h; on = true; if (l.out.t > 0) { const m = l.mesh, o = l.out; if (m.position.z < this.D * 0.93) m.position.z += o.v.z * h; else { o.v.y -= 20 * h; m.position.addScaledVector(o.v, h * 0.8); m.rotation.x += o.w.x * h * 0.5; m.rotation.y += o.w.y * h; m.rotation.z += o.w.z * h * 0.5; } } } else { on = l.y.step(h) || on; on = l.z.step(h) || on; } }
     }
-    this.old = this.old.filter(t => { if (t.size.x < 0.03) { this.book.remove(t.root); return false; } return true; });
+    this.old = this.old.filter(t => { if (t.size.x < 0.03) { this.book.remove(t.root); t.gone = true; return false; } return true; });
     this.leaves = this.leaves.filter(l => { if (l.out && (l.out.t > 1.8 || calm.on)) { this.drop(l); return false; } if (!l.out) l.mesh.position.set(l.x.x, l.y.x + THICK * 0.8, Math.max(0, l.z.x)); return true; });
     this.words = this.words.filter(w => { const p = w.pop.x; w.mesh.visible = p > 0.02; w.mesh.rotation.x = (1 - p) * (w.out ? 1.5 : -1.5); w.mesh.rotation.z = w.tilt * p; w.mesh.scale.setScalar(clamp(p * 1.4, 0.01, 1)); if (w.out && p < 0.03) { this.wall.remove(w.mesh); w.mesh.geometry.dispose(); const m = w.mesh.material as T.MeshLambertMaterial; m.map?.dispose(); m.dispose(); return false; } return true; });
     if (this.turning) { const k = this.turning; k.t = Math.min(1, k.t + dt / 0.85); this.bend(k.t); on = true; if (k.t >= 1) { this.turning = null; k.done(); } }
