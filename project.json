@@ -1,6 +1,9 @@
 {
   "title": "One-Student Textbook",
   "words": "Self-cutting book",
+  "line": "A pop-up book about chance that adds and tears out pages as you answer.",
+  "section": "learn",
+  "wow": 2,
   "play": "play.html",
   "what": [
     "A pop-up book about chance that adds and tears out its own pages as you answer.",
