@@ -2,78 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>How it works: One-Student Textbook</title>
-<meta name="description" content="How the book reads your answers, what was checked against real people, and what is not proven.">
-<meta name="author" content="Amogh Sai Krishnan">
-<meta name="theme-color" content="#b79bff">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/rammetto.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="pages.css">
+<title>How it’s made: One-Student Textbook</title>
+<link rel="canonical" href="https://amogh-code.github.io/one-student-textbook/made.html">
+<meta http-equiv="refresh" content="0; url=made.html">
+<script>location.replace(location.hash === '#limits' ? 'about.html#limits' : 'made.html' + location.hash)</script>
 </head>
-<body class="how">
-<main>
-  <section class="leaf two reads" style="--sheet:#b79bff">
-    <div>
-      <p class="skip"><a href="./">Back to the start page</a></p>
-      <h1>How it works</h1>
-      <p class="line">When you answer, the book looks for the question your answer is right for.</p>
-      <p class="ask" id="ask">3 blue marbles, 5 white. How often will it be blue?</p>
-      <div class="guess" role="group" aria-labelledby="ask"><button type="button" data-say="3/8" aria-pressed="false">3 out of 8</button><button type="button" data-say="3/5" aria-pressed="false">3 out of 5</button><button type="button" data-say="1/2" aria-pressed="false">1 out of 2</button></div>
-      <p class="reply" id="told" aria-live="polite">Pick an answer and see who would say it.</p>
-    </div>
-    <div>
-      <div class="crowd" id="crowd" aria-hidden="true"></div>
-      <p class="small">60 pretend readers, each with their own ideas. The book keeps 4,096, and every answer thins them out.</p>
-    </div>
-  </section>
-
-  <section class="leaf two cuts" style="--sheet:#9ed65c">
-    <div>
-      <h2>Then it cuts your book again.</h2>
-      <p class="line">Pages that would help you slide in. Pages you don’t need fly out.</p>
-      <p class="line">It also picks the numbers in each question, so different ideas give different answers.</p>
-    </div>
-    <img class="photo" src="pictures/pages.jpg" width="1280" height="800" alt="Coloured pages flying out from under the open book" loading="lazy">
-  </section>
-
-  <section class="leaf checked" style="--sheet:#8fd9f2">
-    <h2>Checked against real people</h2>
-    <p class="line wide">Other researchers gave 504 people 24 chance problems. We tried the method on their 1,547 wrong answers.</p>
-    <div class="bars">
-      <figure><figcaption>Naming the idea behind a wrong answer</figcaption><p class="bar us" style="--v:52"><b>52%</b> the book</p><p class="bar" style="--v:17"><b>17%</b> luck</p></figure>
-      <figure><figcaption>Error in saying who gets the next one right <span>(shorter is better)</span></figcaption><p class="bar us" style="--v:58.5"><b>0.078</b> the book</p><p class="bar" style="--v:66.75"><b>0.089</b> the average</p></figure>
-      <figure><figcaption>Guessing the exact wrong number <span>(here it loses)</span></figcaption><p class="bar us" style="--v:37"><b>37%</b> the book</p><p class="bar" style="--v:44"><b>44%</b> the usual one</p></figure>
-    </div>
-  </section>
-
-  <section class="leaf unproven" style="--sheet:#17103a">
-    <h2>Not checked, not proven</h2>
-    <ul>
-      <li><b>That it teaches better than a normal book.</b> No class or student has tested it.</li>
-      <li><b>Where it starts.</b> Some first numbers come from studies. The rest are guesses that your answers soon outweigh.</li>
-      <li><b>Slips.</b> A typing slip can look like a wrong idea. You just get a page you didn’t need.</li>
-      <li><b>20 minutes.</b> That’s our guess. Nobody has been timed.</li>
-      <li><b>Real phones.</b> It was tested in Chrome at phone and laptop sizes.</li>
-      <li><b>All of chance.</b> It covers eleven ideas, in English only.</li>
-    </ul>
-  </section>
-
-  <section class="leaf sources" style="--sheet:#ffd9a0">
-    <h2>Where the ideas come from</h2>
-    <ul>
-      <li><a href="https://cran.r-project.org/package=pks">The 504 people’s answers</a><span>pks package for R, 2010 data</span></li>
-      <li><a href="https://link.springer.com/article/10.1007/s10648-021-09656-z">Facing a wrong idea helps people drop it</a><span>Schroeder and Kucera, 33 studies, 2022</span></li>
-      <li><a href="https://wwwg.uni-klu.ac.at/stochastik.schule/IEJME_FINAL_IEJME_FINAL/P05/Fischbein_Schnarch_1997.pdf">Which wrong ideas are common, and when</a><span>Fischbein and Schnarch, 1997</span></li>
-      <li><a href="https://fpce.uc.pt/iase-web/documents/papers/isi56/CPM81_Diaz.pdf">One student in three turns the question round</a><span>Díaz and Batanero, 590 students</span></li>
-      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4955674">The bell: 11 of 60 at a teaching hospital got it right</a><span>Casscells and others, 1978, retold here</span></li>
-      <li><a href="https://en.wikipedia.org/wiki/Insensitivity_to_sample_size">Ten coins or a hundred</a><span>Tversky and Kahneman, 1974</span></li>
-      <li><a href="https://www.cut-the-knot.org/Probability/dAlembert.shtml">The two-coin mistake a great mathematician made</a><span>d’Alembert, in the Encyclopédie</span></li>
-    </ul>
-    <div class="begin"><a id="start2" class="strip main big" href="play.html" data-touch>Start</a><a class="strip big" href="https://github.com/amogh-code/one-student-textbook" data-touch>See the code</a></div>
-  </section>
-</main>
-<script src="how.js" type="module"></script>
-<script src="https://amogh-code.github.io/signature.js" defer></script>
-</body>
+<body><p>This page moved to <a href="made.html">How it’s made</a>.</p></body>
 </html>

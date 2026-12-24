@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How it’s made: One-Student Textbook</title>
+<meta name="description" content="What the book does with your answer, run live on your device. Method, data, trade-offs and sources.">
+<meta name="author" content="Amogh Sai Krishnan">
+<meta property="og:title" content="How it’s made: One-Student Textbook">
+<meta property="og:description" content="What the book does with your answer, run live on your device. Method, data, trade-offs and sources.">
+<meta property="og:image" content="https://amogh-code.github.io/one-student-textbook/pictures/cover.jpg">
+<meta name="theme-color" content="#b79bff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rammetto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="made">
+<nav class="tabs" aria-label="Pages of this site">
+  <a href="./">Home</a>
+  <a href="product.html">Product</a>
+  <a href="about.html">About</a>
+  <a href="made.html" aria-current="page">How it’s made</a>
+  <a class="go" id="go" href="play.html">Start</a>
+</nav>
+<main>
+  <section class="leaf two reads" style="--sheet:#b79bff">
+    <div>
+      <h1>What happens when you answer</h1>
+      <p class="ask" id="ask">3 blue marbles, 5 white. How often will it be blue?</p>
+      <div class="guess" role="group" aria-labelledby="ask"><button type="button" data-say="3/8" aria-pressed="false">3 out of 8</button><button type="button" data-say="3/5" aria-pressed="false">3 out of 5</button><button type="button" data-say="1/2" aria-pressed="false">1 out of 2</button></div>
+      <ol class="chain" id="chain" aria-live="polite">
+        <li><b>It finds the idea.</b> <span>Every question knows its own wrong turns.</span></li>
+        <li><b>It asks a crowd.</b> <span>Who would say that? The rest lie down.</span></li>
+        <li><b>It cuts the book.</b> <span>Pages slide in or fly out.</span></li>
+      </ol>
+    </div>
+    <div>
+      <div class="crowd" id="crowd" aria-hidden="true"></div>
+      <p class="small" id="crowdline">60 pretend readers here. The book keeps 4,096.</p>
+    </div>
+  </section>
+
+  <section class="leaf plan" style="--sheet:#9ed65c">
+    <h2>Then it prints the rest again.</h2>
+    <p class="line">This is the real planner. Answer for someone and watch their pages.</p>
+    <div class="tiles" id="tiles" aria-hidden="true"></div>
+    <p class="ask" id="now"></p>
+    <div class="guess" id="moves"><button type="button" data-move="right">They get it right</button><button type="button" data-move="wrong">They get it wrong</button></div>
+    <p class="reply" id="planned" aria-live="polite"></p>
+  </section>
+
+  <section class="leaf two numbers" style="--sheet:#ffc93c">
+    <div>
+      <h2>The hard part is picking the numbers.</h2>
+      <p class="line">Fill the bag so each idea lands on its own answer.</p>
+      <div class="fill">
+        <div class="step"><button type="button" data-n="b-" aria-label="One blue less">−</button><output id="blue">4</output><button type="button" data-n="b+" aria-label="One blue more">+</button><span>blue</span></div>
+        <div class="step"><button type="button" data-n="w-" aria-label="One white less">−</button><output id="white">4</output><button type="button" data-n="w+" aria-label="One white more">+</button><span>white</span></div>
+      </div>
+      <div class="sack" id="sack" aria-hidden="true"></div>
+    </div>
+    <div>
+      <ul class="lands" id="lands"></ul>
+      <p class="reply" id="verdict" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="leaf two apart" style="--sheet:#8fd9f2">
+    <div>
+      <h2>Pull a page apart.</h2>
+      <input id="pull" class="pull" type="range" min="0" max="100" value="0" aria-label="Pull the page apart">
+      <ol class="labels">
+        <li><b>Letters</b> <span>cut from the font as you read</span></li>
+        <li><b>Pieces</b> <span>each on its own spring</span></li>
+        <li><b>Pages</b> <span>exactly the ones you have left</span></li>
+      </ol>
+    </div>
+    <div class="exploded"><canvas id="parts" width="900" height="960" role="img" aria-label="A page of the book pulled apart: letters in front, people above the page, coloured pages below"></canvas><i>1</i><i>2</i><i>3</i></div>
+  </section>
+
+  <section class="leaf checked" id="checked" style="--sheet:#ff9fc2">
+    <h2>Two wins, one loss, 504 real people</h2>
+    <p class="line wide">Researchers in Tübingen gave them 24 chance problems. We ran the method on their 1,547 wrong answers.</p>
+    <div class="bars">
+      <figure><figcaption>Naming the idea behind a wrong answer</figcaption><p class="bar us" style="--v:52"><b>52%</b> the book</p><p class="bar" style="--v:17"><b>17%</b> luck</p></figure>
+      <figure><figcaption>Error in saying who gets the next one right <span>(shorter is better)</span></figcaption><p class="bar us" style="--v:58.5"><b>0.078</b> the book</p><p class="bar" style="--v:66.75"><b>0.089</b> the average</p></figure>
+      <figure><figcaption>Guessing the exact wrong number <span>(here it loses)</span></figcaption><p class="bar us" style="--v:37"><b>37%</b> the book</p><p class="bar" style="--v:44"><b>44%</b> the usual one</p></figure>
+    </div>
+  </section>
+
+  <section class="leaf chose" style="--sheet:#17103a">
+    <h2>What we chose, and what it cost</h2>
+    <p class="line">Tap a card to turn it over.</p>
+    <div class="flips">
+      <button type="button" class="flip" aria-pressed="false" style="--card:#ff8fb8"><span class="face"><b>No AI model</b>Every idea it names was written down by hand.</span><span class="face back"><b>The cost</b>It knows 23 wrong ideas. It can’t name a 24th.</span></button>
+      <button type="button" class="flip" aria-pressed="false" style="--card:#6fd3c1"><span class="face"><b>Real 3D paper</b>You can poke everything on the page.</span><span class="face back"><b>The cost</b>No 3D graphics, no book.</span></button>
+      <button type="button" class="flip" aria-pressed="false" style="--card:#ffc93c"><span class="face"><b>Two numbers to answer</b>Nothing to write, so nothing to misread.</span><span class="face back"><b>The cost</b>You can’t explain yourself.</span></button>
+      <button type="button" class="flip" aria-pressed="false" style="--card:#9ed65c"><span class="face"><b>Your place stays with you</b>It never leaves your device.</span><span class="face back"><b>The cost</b>It won’t follow you to another one.</span></button>
+    </div>
+  </section>
+
+  <section class="leaf sources" style="--sheet:#ffd9a0">
+    <h2>Built with</h2>
+    <ul class="kit"><li><b>TypeScript</b>the reader and the planner</li><li><b>three.js</b>paper, light and shadow</li><li><b>esbuild</b>packs it into one small site</li></ul>
+    <details>
+      <summary>Where the ideas and the data come from</summary>
+      <ul>
+        <li><a href="https://cran.r-project.org/package=pks">The 504 people’s answers</a><span>pks package for R, 2010 data</span></li>
+        <li><a href="https://link.springer.com/article/10.1007/s10648-021-09656-z">Facing a wrong idea helps people drop it</a><span>Schroeder and Kucera, 33 studies, 2022</span></li>
+        <li><a href="https://wwwg.uni-klu.ac.at/stochastik.schule/IEJME_FINAL_IEJME_FINAL/P05/Fischbein_Schnarch_1997.pdf">Which wrong ideas are common, and when</a><span>Fischbein and Schnarch, 1997</span></li>
+        <li><a href="https://fpce.uc.pt/iase-web/documents/papers/isi56/CPM81_Diaz.pdf">One student in three turns the question round</a><span>Díaz and Batanero, 590 students</span></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4955674">The bell: 11 of 60 at a teaching hospital got it right</a><span>Casscells and others, 1978, retold here</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Insensitivity_to_sample_size">Ten coins or a hundred</a><span>Tversky and Kahneman, 1974</span></li>
+        <li><a href="https://www.cut-the-knot.org/Probability/dAlembert.shtml">The two-coin mistake a great mathematician made</a><span>d’Alembert, in the Encyclopédie</span></li>
+      </ul>
+    </details>
+    <p class="line">Some of the crowd’s starting numbers come from these studies. The rest are guesses that your answers soon outweigh.</p>
+    <div class="begin"><a id="start2" class="strip main big" href="play.html" data-touch>Start</a><a class="strip big" href="https://github.com/amogh-code/one-student-textbook" data-touch>See the code</a></div>
+  </section>
+</main>
+<script src="made.js" type="module"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>

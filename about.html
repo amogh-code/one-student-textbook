@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About: One-Student Textbook</title>
+<meta name="description" content="Our take: every wrong answer is the right answer to a different question. Why this book exists, and what it can’t do.">
+<meta name="author" content="Amogh Sai Krishnan">
+<meta property="og:title" content="About: One-Student Textbook">
+<meta property="og:description" content="Our take: every wrong answer is the right answer to a different question. Why this book exists, and what it can’t do.">
+<meta property="og:image" content="https://amogh-code.github.io/one-student-textbook/pictures/cover.jpg">
+<meta name="theme-color" content="#ffc93c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rammetto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="about">
+<nav class="tabs" aria-label="Pages of this site">
+  <a href="./">Home</a>
+  <a href="product.html">Product</a>
+  <a href="about.html" aria-current="page">About</a>
+  <a href="made.html">How it’s made</a>
+  <a class="go" id="go" href="play.html">Start</a>
+</nav>
+<main>
+  <section class="leaf take" style="--sheet:#ffc93c">
+    <p class="mark">Our take</p>
+    <h1>Every wrong answer is the right answer to a different question.</h1>
+    <div class="swap">
+      <p class="bagful">3 blue marbles, 5 white. How much is blue?</p>
+      <div class="marbles is5" id="marbles" aria-hidden="true"></div>
+      <div class="guess" role="group" aria-label="Two answers"><button type="button" data-m="5" aria-pressed="true">3 out of 5</button><button type="button" data-m="8" aria-pressed="false">3 out of 8</button></div>
+      <p class="reply" id="which" aria-live="polite">Right, if you mean blue against white.</p>
+    </div>
+  </section>
+
+  <section class="leaf why" style="--sheet:#ff9fc2">
+    <h2>Why print the same book for everyone?</h2>
+    <p class="line">These four pretend readers opened the same book. Tap one to watch.</p>
+    <div class="stacks" id="stacks"></div>
+  </section>
+
+  <section class="leaf cant" id="limits" style="--sheet:#17103a">
+    <h2>What it can’t do</h2>
+    <ul class="zeros">
+      <li><b>0</b><span>classes have tried it. We can’t say it teaches better than a normal book.</span></li>
+      <li><b>0</b><span>readers have been timed. “About 20 minutes” is our guess.</span></li>
+      <li><b>0</b><span>real phones so far. It was tested in Chrome at phone sizes.</span></li>
+      <li><b>11</b><span>ideas. Not all of chance.</span></li>
+      <li><b>1</b><span>language, English.</span></li>
+      <li><b>?</b><span>It can misread you. A typing slip looks like a wrong idea.</span></li>
+    </ul>
+    <div class="begin"><a id="start2" class="strip main big" href="play.html" data-touch>Start</a><a class="strip big" href="made.html" data-touch>How it’s made</a></div>
+  </section>
+</main>
+<script src="about.js" type="module"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>
