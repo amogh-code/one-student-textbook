@@ -43,6 +43,7 @@ button, input { font: inherit; color: inherit; }
 #list { position: absolute; z-index: 3; top: calc(76px + env(safe-area-inset-top, 0px)); left: calc(18px + env(safe-area-inset-left, 0px)); display: grid; min-width: 268px; background: var(--white); border-radius: 3px; filter: var(--lift); padding: 8px; transform-origin: 20px 0; animation: unfold .5s var(--amogh-spring, ease-out); }
 @keyframes unfold { from { transform: perspective(600px) rotateX(-80deg); } }
 #list > button, #list > a { display: flex; align-items: center; min-height: 48px; padding: 6px 14px; border: 0; background: none; text-align: left; font-weight: 700; font-size: 18px; color: var(--dark); text-decoration: none; cursor: pointer; border-radius: 3px; } #list > button:hover, #list > a:hover { background: #e9e4f7; color: var(--ink); }
+#list hr { border: 0; border-top: 2px dotted #cfc6f0; margin: 6px 14px; width: auto; justify-self: stretch; }
 #list .keys { margin: 6px 14px 8px; padding-top: 10px; border-top: 2px dotted #cfc6f0; font-size: 15px; color: #4d4470; }
 kbd { font: 700 13px/1 Andika, sans-serif; border: 2px solid currentColor; border-radius: 4px; padding: 3px 6px 4px; }
 .cards kbd { margin-right: 10px; opacity: .5; vertical-align: 2px; }
@@ -67,6 +68,7 @@ now-you-know { display: block; margin-top: 46px; color: var(--dark); }
   #dock { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); padding: 0 12px; }
   .strip-btn.wide { width: min(100%, 440px); } .cards { flex-direction: column; align-items: stretch; gap: 10px; width: min(100%, 440px); } .cards kbd { display: none; }
   .dials { flex-direction: column; gap: 14px; } .dial .face { height: 78px; } .strip-btn { min-height: 56px; }
+  body:not(.demo) .delta { right: calc(100% + 12px); top: 1px; font-size: 30px; }
   .hint { display: none; } #tag { top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; font-size: 16px; padding: 8px 11px; } #bar { top: calc(6px + env(safe-area-inset-top, 0px)); left: 8px; gap: 8px; } #list { left: 8px; top: calc(62px + env(safe-area-inset-top, 0px)); } #peer { font-size: 15px; padding: 7px 11px; max-width: calc(100vw - 186px); } body:not(.open) #peer { max-width: none; }
 }
 @media (max-aspect-ratio: 4/5) and (pointer: coarse) { #dock { bottom: calc(54px + env(safe-area-inset-bottom, 0px)); } }
@@ -85,7 +87,7 @@ now-you-know { display: block; margin-top: 46px; color: var(--dark); }
   .dials { flex-direction: column; gap: 16px; } .dials .row { gap: 10px; } .dial { width: 90px; } .dial .face { height: 76px; } .dials .outof { font-size: 18px; } .hint { display: none; }
   .cards { flex-direction: column; align-items: stretch; gap: 11px; } .cards kbd { display: none; } .strip-btn { font-size: 20px; padding: 12px 20px 14px; min-height: 50px; }
   .keys { grid-template-columns: repeat(4, 1fr); } .key { height: 48px; } .k6, .k7 { grid-row: auto; grid-column: auto; } .key.back { grid-row: 3; grid-column: 3 / 5; height: 48px; } .pad .outof { font-size: 15px; } .slots { gap: 6px; } .pad .go { flex-basis: 54px; }
-  #tag { top: 8px; right: 14px; font-size: 16px; } #bar { top: 8px; left: 8px; flex-direction: column; align-items: flex-start; } #peer { font-size: 14px; max-width: 116px; } #list { top: 8px; left: 66px; } .delta { right: auto; left: -70px; top: 0; }
+  #tag { top: 8px; right: 14px; font-size: 16px; } #bar { top: 8px; left: 8px; flex-direction: column; align-items: flex-start; } #peer { font-size: 14px; max-width: 116px; } #list { top: 8px; left: 66px; } body .delta, body:not(.demo) .delta { right: calc(100% + 12px); left: auto; top: 0; }
 }
 @media (max-width: 359px) { .pad .outof { font-size: 15px; } .slots { gap: 6px; } .pad .go { flex-basis: 54px; } .key { height: 48px; } }
 @media (hover: none) { .strip-btn:hover, #peer:hover, #menu:hover { transform: none; translate: none; } #list .keys { display: none; } }

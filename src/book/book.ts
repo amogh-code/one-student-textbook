@@ -9,7 +9,8 @@ const subjects = (): Subject<Question>[] => topics.map(t => {
   const all = t.versions.map(v => v());
   return { id: t.id, first: t.id === 'list' ? all.slice(0, 2) : all, later: all.length > 1 ? (t.id === 'list' ? all.slice(1) : all) : [] };
 });
-export const newCopy = (seed: number): Copy => new Editor(model, subjects(), seed);
+/** A whole book, or with `only` a single idea on its own. */
+export const newCopy = (seed: number, only?: string): Copy => new Editor(model, subjects().filter(s => !only || s.id === only), seed);
 
 /** A pretend reader with known habits, for the demo, the shelf and the tests. */
 export interface Stranger { name: string; knows: string[]; holds: string[]; seed: number }

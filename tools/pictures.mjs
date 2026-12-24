@@ -1,4 +1,4 @@
-// Takes the start page's pictures from the real book: node tools/pictures.mjs hero|1|2|3 laptop|phone
+// Takes the site's pictures from the real book: node tools/pictures.mjs hero|end|1|2|3|typed|shots|parts laptop|phone
 // Needs a built site at localhost:4173, Playwright and ffmpeg.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -6,23 +6,50 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [, , what = 'hero', size = 'laptop'] = process.argv, phone = size === 'phone', out = 'public/start', end = phone ? '-p' : '';
 mkdirSync(out, { recursive: true });
-const view = what === 'hero' || what === 'end' ? (phone ? { width: 390, height: 430 } : { width: 960, height: 760 }) : phone ? { width: 390, height: 700 } : { width: 1180, height: 740 };
+const still = ['hero', 'end', 'shots', 'parts'].includes(what), film = !still;
+const view = what === 'parts' ? { width: 900, height: 960 } : still ? (phone ? { width: 390, height: 430 } : { width: 960, height: 760 }) : phone ? { width: 390, height: 700 } : { width: 1180, height: 740 };
 const b = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
-const c = await b.newContext({ viewport: view, deviceScaleFactor: what === 'hero' || what === 'end' ? 2 : phone ? 1.5 : 1, hasTouch: phone, isMobile: phone }), p = await c.newPage();
+const c = await b.newContext({ viewport: view, deviceScaleFactor: what === 'shots' || what === 'parts' ? 1 : still ? 2 : phone ? 1.5 : 1, hasTouch: phone, isMobile: phone }), p = await c.newPage();
 p.on('pageerror', e => console.log('ERROR', e.message));
-const still = what === 'hero' || what === 'end', film = !still; if (film) await p.clock.install({ time: 1e12 });
+if (film) await p.clock.install({ time: 1e12 });
 await p.route('**/signature.js', r => r.abort());
 await p.goto('http://localhost:4173/play.html#test');
 const webp = (png, to, q) => execFileSync('python3', ['-c', 'import sys;from PIL import Image;im=Image.open(sys.argv[1]);b=im.getbbox() if im.mode=="RGBA" else None;im=im.crop(b) if b and sys.argv[4]=="1" else im;im.save(sys.argv[2],quality=int(sys.argv[3]),method=6);print(sys.argv[2],im.size)', png, to, String(q), still ? '1' : '0'], { stdio: 'inherit' });
 
-if (!film) {
+const setup = `(() => { const { stage, dock } = window.book; dock.cancel(); stage.manual = true; cancelAnimationFrame(stage.raf); stage.raf = 0; })()`, save = (url, name, q = 82) => { writeFileSync(`/tmp/${what}.png`, Buffer.from(url.split(',')[1], 'base64')); webp(`/tmp/${what}.png`, `public/shots/${name}.webp`, q); };
+if (what === 'shots') { // every idea's first page, the three answers to the first question, and the page that shows how it read you
+  mkdirSync('public/shots', { recursive: true }); await p.waitForFunction('window.book && document.fonts.status==="loaded"'); await p.waitForTimeout(500); await p.evaluate(setup);
+  const take = (id, v, beat, left) => p.evaluate(([id, v, beat, left]) => {
+    const { stage, topics, say, youPage, readAs, strangers } = window.book; stage.inset = { top: 12, bottom: 90, left: 40, right: 90 }; stage.foot.set(90); let q, b, paper;
+    if (id === 'you') { const m = readAs(strangers[0]).copy.turningPoint(), y = youPage(m, m.answer.replace('/', ' out of ')); q = y; b = y.beats[beat]; paper = '#ff9f8a'; }
+    else { const t = topics.find(t => t.id === id); q = t.versions[v](); b = beat === 'ask' ? { say: q.say, note: q.note, pose: q.ask } : beat === 'right' ? q.right : q.mirror[beat][0]; paper = beat === 'ask' || beat === 'right' ? t.paper : { against: '#ffc1d8', evens: '#ffc1d8' }[beat] ?? t.paper; }
+    const at = Math.max(0, topics.findIndex(t => t.id === id)); stage.clear(); stage.tint(paper); stage.stack(Array.from({ length: left }, (_, i) => ({ key: id + i, color: topics[(at + 1 + Math.floor(i / 2)) % 11].paper })), false);
+    stage.set(q.pieces, b.pose); say(b); for (let i = 0; i < 110; i++) stage.step(1 / 30); stage.draw(); return document.getElementById('c').toDataURL('image/png');
+  }, [id, v, beat, left]);
+  const ids = await p.evaluate(() => window.book.topics.map(t => t.id));
+  for (const [i, id] of ids.entries()) save(await take(id, 0, 'ask', 20 - Math.round(i * 1.7)), id);
+  save(await take('count', 0, 'right', 16), 'said-3-8'); save(await take('count', 0, 'against', 20), 'said-3-5'); save(await take('count', 0, 'evens', 20), 'said-1-2'); save(await take('you', 0, 2, 1), 'read');
+} else if (what === 'parts') { // one real page, pulled apart in 14 steps, with the place of each label
+  mkdirSync('public/shots/parts', { recursive: true }); await p.waitForFunction('window.book && document.fonts.status==="loaded"'); await p.waitForTimeout(500); await p.evaluate(setup);
+  await p.evaluate(() => {
+    const { stage, topics, say } = window.book, t = topics.find(t => t.id === 'given'), q = t.versions[0](); stage.inset = { top: 90, bottom: 270, left: 30, right: 80 }; stage.foot.set(270); stage.clear(); stage.tint(t.paper);
+    stage.stack(Array.from({ length: 12 }, (_, i) => ({ key: 'p' + i, color: topics[(i + 8) % 11].paper })), false); stage.set(q.pieces, q.right.pose); say(q.right); for (let i = 0; i < 110; i++) stage.step(1 / 30);
+    const T = stage.things.map(t => [t.root, t.root.position.clone()]), W = stage.words.map(w => [w.mesh, w.mesh.position.clone()]), L = stage.leaves.map(l => [l.mesh, l.mesh.position.clone()]);
+    const right = stage.things.filter(t => !t.spot.gone).sort((a, b) => b.root.position.x - a.root.position.x)[0];
+    window.apart = k => { T.forEach(([m, p]) => { m.position.y = p.y + k * 1.9; }); W.forEach(([m, p]) => { m.position.z = p.z + k * 2.6; m.position.y = p.y + k * 1.15; }); L.forEach(([m, p], i) => { m.position.y = p.y - k * (0.75 + i * 0.42); }); stage.ground.position.y = stage.low.x - k * 6; stage.draw();
+      const V = (m, x, y, z) => { m.updateWorldMatrix(true, false); const v = stage.sun.position.clone().set(x, y, z).applyMatrix4(m.matrixWorld).project(stage.cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
+      return { url: document.getElementById('c').toDataURL('image/png'), at: [V(W[0][0], -4.9, 1.1, 0), V(right.root, 1.35, 0.7, 0), V(L[5][0], 4.7, 6.2, 0)] }; };
+  });
+  const N = 14, all = []; for (let i = 0; i < N; i++) { const t = i / (N - 1), { url, at } = await p.evaluate(k => window.apart(k), t * t * (3 - 2 * t)); writeFileSync(`/tmp/${what}.png`, Buffer.from(url.split(',')[1], 'base64')); execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).save(sys.argv[2],quality=74,method=6)', `/tmp/${what}.png`, `public/shots/parts/${i}.webp`]); all.push(at.map(a => a.map(n => +n.toFixed(4)))); }
+  writeFileSync('src/app/parts.json', JSON.stringify({ size: view, at: all }) + '\n'); console.log(JSON.stringify(all.at(-1)));
+} else if (!film) {
   await p.waitForFunction('window.book && document.fonts.status==="loaded"'); await p.waitForTimeout(500);
   const url = await p.evaluate(([phone, what]) => {
     const { stage, topics, say, dock, copiesPage, COPIES } = window.book; dock.cancel(); stage.manual = true; cancelAnimationFrame(stage.raf); stage.raf = 0;
     stage.inset = phone ? { top: 6, bottom: 40, left: 8, right: 26 } : { top: 10, bottom: 96, left: 30, right: 90 }; stage.foot.set(stage.inset.bottom);
     const colour = i => topics[i % 11].paper, all = Array.from({ length: 19 }, (_, i) => ({ key: 'k' + i, color: colour(i * 4 + 5) }));
     stage.clear(); stage.tint(topics[0].paper); stage.stack(all, false);
-    if (what === 'end') { const mine = 'count count next next list memory both either either atleast given given given doors bell bell long'.split(' '), { pieces, beat } = copiesPage(mine, COPIES); stage.clear(); stage.tint('#cfd6ff'); stage.set(pieces, beat.pose); say({ say: beat.say }); for (let i = 0; i < 110; i++) stage.step(1 / 30); stage.draw(); return document.getElementById('c').toDataURL('image/png'); }
+    if (what === 'end') { const mine = 'count count next next list memory both either either atleast given given given doors bell bell long you you'.split(' '), { pieces, beat } = copiesPage(mine, COPIES); stage.clear(); stage.tint('#cfd6ff'); stage.set(pieces, beat.pose); say({ say: beat.say }); for (let i = 0; i < 110; i++) stage.step(1 / 30); stage.draw(); return document.getElementById('c').toDataURL('image/png'); }
     const at = [ // back row first, so nothing hides behind the bag
       [{ kind: 'wheel', of: [1, 3] }, { x: -3.05, z: 1.7, up: 1, size: 0.72 }], [{ kind: 'bell' }, { x: 2.9, z: 1.7, up: 1, size: 1.1 }],
       [{ kind: 'bag' }, { x: 0, z: 2.4, up: 1, size: 1.42 }],
@@ -54,6 +81,8 @@ if (!film) {
   const on = async sel => { const q = await p.locator(sel).first().boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
   const bag = () => p.evaluate(() => { const { stage } = window.book, v = stage.things.at(-1).root.position.clone(); v.y += 1.3; v.z += 1; stage.cam.updateMatrixWorld(); v.project(stage.cam); return [(v.x + 1) / 2 * stage.W, (1 - v.y) / 2 * stage.H]; });
   const until = async f => { for (let i = 0; i < 60 && !(await p.evaluate(f)); i++) await skip(0.1); };
+  if (what === 'typed') { // the book in the hand and on the desk, with 3 out of 8 being typed
+    await skip(2); await press(...(await bag())); await until(() => document.querySelector('.dials,.pad')); await skip(4); if (phone) { for (const k of ['.k3', '.pad .go', '.k8']) await p.touchscreen.tap(...(await on(k))); } else await p.keyboard.type('3/8'); await skip(1.5); const h = phone ? await on('.pad .go') : await on('.dials .strip-btn'); await p.evaluate(([x, y]) => { window.film.x = x + (innerWidth > 600 ? 40 : 0); window.film.y = y + 12; }, h); await frame(); await frame(); mkdirSync('public/shots', { recursive: true }); webp(`${dir}/${String(n - 1).padStart(4, '0')}.jpg`, `public/shots/typed${end}.webp`, 84); await b.close(); process.exit(); }
   if (what === '1') { await skip(2.5); await wait(0.3); const q = await bag(); await go(...q, 0.6); await press(...q); await wait(1.1);
     const toy = async (id, v, kind, act) => { // two more toys from later pages
       await p.evaluate(({ id, v }) => { const { stage, topics, say, dock } = window.book, t = topics.find(t => t.id === id), q = t.versions[v](); dock.cancel(); document.getElementById('tag').hidden = true; stage.clear(); stage.tint(t.paper); stage.set(q.pieces, q.ask); say(q); document.documentElement.style.transition = 'none'; document.documentElement.style.setProperty('--table', { both: '#cf5f7d', list: '#3f9c94' }[id]); }, { id, v }); await skip(2);

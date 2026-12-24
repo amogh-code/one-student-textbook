@@ -24,7 +24,7 @@ const word = (n: number) => NUM[n] ?? String(n);
 const Word = (n: number) => word(n)[0].toUpperCase() + word(n).slice(1);
 
 // ---------- count ----------
-const bag = (a: number, b: number) => (): Question => {
+export const bag = (a: number, b: number) => (): Question => {
   const n = a + b, pieces: Piece[] = [...Array.from({ length: n }, (_, i): Piece => ({ kind: 'marble', tone: i < a ? 1 : 0 })), { kind: 'bag' }];
   const isBag = (i: number) => i === n, cols = n > 8 ? 5 : Math.ceil(n / 2), g = grid(n, cols, 1.85, 2.1), big = 1.35;
   const all: Pose = (i, p) => (isBag(i) ? { x: 0, z: 1, gone: true } : { ...g(i), up: p.tone === 1 ? 1 : 0, size: big });

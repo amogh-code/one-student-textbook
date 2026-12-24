@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { newCopy, readAs, answerAs, strangers } from '../src/book/book.ts';
 import { reopen } from '../src/app/keep.ts';
 import { model } from '../src/book/model.ts';
 import { topics, type Beat, type Question } from '../src/book/topics.ts';
 import { youPage, copiesPage } from '../src/book/you.ts';
 import { Asked } from '../src/engine/question.ts';
+import { Readers } from '../src/engine/readers.ts';
 import { frac, key } from '../src/engine/frac.ts';
 import { rng } from '../src/engine/rng.ts';
 
@@ -90,4 +92,21 @@ test('a book you come back to is the same book, at the same page', () => {
     }
   }
   assert.equal(reopen({ v: 2, seed: 5, at: 4, done: true, answers: [], words: [] }), null); // a save that doesn't add up is dropped
+});
+
+test('one idea opened alone asks about that idea and nothing else', () => {
+  for (const t of topics) for (let seed = 1; seed <= 12; seed++) {
+    const c = newCopy(seed, t.id); let n = 0;
+    while (c.ahead.length) {
+      assert.ok(++n < 12, t.id); const s = c.turn(); if (s.kind === 'you' || s.kind === 'copies') continue; assert.equal(s.topic, t.id);
+      if (s.kind === 'mirror') { c.mended(); continue; }
+      const q = c.now!.asked!, wrong = q.paths.map(p => p.answer).find(a => a !== q.right); c.hear(seed % 2 && wrong ? wrong : q.right);
+    }
+  }
+});
+
+test('the numbers printed on the site are the real ones', () => {
+  const page = (f: string) => readFileSync(new URL(`../${f}.html`, import.meta.url), 'utf8');
+  assert.match(page('product'), new RegExp(`${topics.length} ideas\\. Open any one`)); assert.equal([...page('product').matchAll(/play\.html\?page=(\w+)/g)].map(m => m[1]).join(), topics.map(t => t.id).join());
+  assert.match(page('about'), new RegExp(`<b[^>]*>${topics.length}</b>`)); assert.equal(new Readers(model, 1).n.toLocaleString('en'), '4,096'); assert.match(page('made'), /The book keeps 4,096/); assert.match(page('made'), new RegExp(`knows ${model.ideas.length} wrong ideas`));
 });

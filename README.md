@@ -21,7 +21,17 @@ There is no AI service or language model in it. Everything runs in your browser.
 | The controls | `src/app/dock.ts` | Two sets: a paper number pad under your thumb on a phone, and typing, arrows and Enter on a laptop. |
 | Your place | `src/app/keep.ts` | Only the seed and your answers are kept, on your device. The book is read again in a blink to get back to your page. |
 
-Three pages: `index.html` is the start page, `play.html` is the book, `how.html` says how it works and what is not proven. The films on the start page are recorded from the real book by `tools/pictures.mjs`.
+## The site
+
+| Page | What is on it |
+|---|---|
+| `index.html` | Home: what it is, three short films, one guess |
+| `product.html` | The problem, what you do, all 11 ideas, what you get |
+| `about.html` | Our take, and what it can't do |
+| `made.html` | How it's made. The reader and the planner run live on this page |
+| `play.html` | The book. `?page=bell` opens one idea alone, `?watch=Mei` watches one pretend reader |
+
+`how.html` only sends old links on. Every film and screenshot is taken from the real book by `tools/pictures.mjs`.
 
 ## Does it work on real people?
 
@@ -56,6 +66,7 @@ npm run dev        # http://localhost:4173
 npm test           # answers recounted from scratch, every page, 200 random readers
 npm run simulate   # 600 simulated readers
 python3 research/get-data.py && npm run real   # the check on 504 people
+node test/toys.mjs # presses everything on the site by mouse, touch and keyboard (needs Playwright and `npm run dev`)
 ```
 
 The data set is not included here. The script fetches it from the package, which is under the GPL.

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { answerAs, newCopy, strangers, type Copy, type Stranger } from '../book/book.ts';
+import { answerAs, newCopy, readAs, strangers, type Copy, type Stranger } from '../book/book.ts';
 import { topics, type Beat, type Question } from '../book/topics.ts';
 import { copiesPage, youPage } from '../book/you.ts';
 import { frac, key } from '../engine/frac.ts';
@@ -25,7 +25,7 @@ function open3d(): Stage {
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); trouble('The page got creased.', 'Your place is kept. Open the book again to carry on.'); });
   try { return new Stage(c); } catch (e) { trouble('This browser can’t fold 3D paper.', 'Try Chrome, Edge, Firefox or Safari, or turn on graphics acceleration in the settings.'); throw e; }
 }
-interface Reading { seed: number; copy: Copy; seen: string[]; heard: boolean; opened: boolean; who?: Stranger & { r: () => number } }
+interface Reading { seed: number; copy: Copy; seen: string[]; heard: boolean; opened: boolean; one?: string; who?: Stranger & { r: () => number } }
 const stage = open3d(), dock = new Dock($('dock'));
 const words = new Map<number, string>();
 let mine: Reading | null = null, now: Reading | null = null, run = 0;
@@ -36,11 +36,11 @@ const show = (b: Beat) => { say(b); stage.pose(b.pose); };
 const reading = (b: { say: string; note?: string }) => 1500 + (b.say.length + (b.note?.length ?? 0)) * 42;
 
 function count(r: Reading, diff?: { added: number; removed: number }) {
-  const t = $('tag'), n = r.copy.turned, all = n + r.copy.ahead.length; t.hidden = !r.opened; t.firstElementChild!.textContent = `Page ${n} of ${all}`;
-  if (!diff || (!diff.added && !diff.removed)) return;
+  const t = $('tag'), n = r.copy.turned, all = n + r.copy.ahead.length; t.hidden = !r.opened; t.firstElementChild!.textContent = r.one ? topics.find(x => x.id === r.one)!.name : `Page ${n} of ${all}`;
+  if (!diff || r.one || (!diff.added && !diff.removed)) return;
   const b = document.createElement('span'); b.className = 'delta'; b.textContent = [diff.added && `+${diff.added}`, diff.removed && `−${diff.removed}`].filter(Boolean).join('  '); t.append(b); setTimeout(() => b.remove(), 2600);
 }
-function lay(show: boolean) { const list = now!.copy.ahead.map(s => ({ key: keyOf(s), color: paperOf(s) })); return stage.stack(list, show); }
+function lay(show: boolean) { const list = now!.copy.ahead.filter(s => !now!.one || s.kind === 'mirror' || s.kind === 'again').map(s => ({ key: keyOf(s), color: paperOf(s) })); return stage.stack(list, show); }
 
 // ---------- things you can play with ----------
 let toy: Question['loose'] | 'none' = 'none', pulls = 0, onPull: (() => void) | null = null;
@@ -67,7 +67,10 @@ stage.onTap = (i, t: Thing) => {
 stage.onPage = () => { if (dock.press) dock.press(); };
 
 // ---------- one page ----------
-const save = (r: Reading) => { if (!r.who && r.opened) keep({ v: 2, seed: r.seed, at: r.copy.turned, done: r.heard, answers: r.copy.memory.map(m => m.answer), words: r.copy.memory.map((_, i) => words.get(i) ?? '') }); };
+const save = (r: Reading) => { if (!r.who && !r.one && r.opened) keep({ v: 2, seed: r.seed, at: r.copy.turned, done: r.heard, answers: r.copy.memory.map(m => m.answer), words: r.copy.memory.map((_, i) => words.get(i) ?? '') }); };
+/** One idea, opened from the Product page, ends here. It never touches the book you're reading. */
+async function done(r: Reading) { const c = await dock.choose([['book', kept() ? 'Back to my book' : 'Start the whole book'], ['more', 'Pick another idea']]); if (c === 'more') { location.href = 'product.html#inside'; await dock.rest(4000); } history.replaceState(null, '', location.pathname); void start(); throw new Stop(); }
+const last = (r: Reading) => !!r.one && r.copy.ahead[0]?.kind === 'you';
 async function ask(r: Reading, s: Sheet) {
   const q = r.copy.now!.version!, who = r.who; stage.set(q.pieces, r.opened ? q.ask : (i, p) => { const s = q.ask(i, p); return p.kind === 'bag' ? { ...s, size: 1.45 } : s; }); toy = q.loose ?? 'none';
   if (!r.opened) {
@@ -84,6 +87,7 @@ async function ask(r: Reading, s: Sheet) {
   else say({ say: q.cards ? said.slice(1, -1) + '.' : `${said}.`, note: v.idea ? 'That’s the right answer to another question.' : 'The book can’t tell how you got there. It adds a page to show you.' });
   await dock.rest(v.right ? 900 : 700); const d = lay(true); count(r, d);
   if (v.right && v.skipped.length) { await dock.rest(1500); say({ say: `You won’t need ${v.skipped.map(t => `“${topics.find(x => x.id === t)!.name}”`).join(' or ')}.`, note: 'So the book tore it out.' }); }
+  if (last(r)) return done(r);
   await dock.next(v.right ? 'Turn the page' : v.idea ? 'Which question?' : 'Show me', who ? 2600 : 0); void s;
 }
 
@@ -92,6 +96,7 @@ async function mirror(r: Reading) {
   if (beats) { stage.set(q.pieces, beats[0].pose); say(beats[0]); await dock.next('And mine?', who ? reading(beats[0]) : 0); show(beats[1]); }
   else { const b = { ...q.right, say: q.right.say.replace(' Yes.', '') }; stage.set(q.pieces, b.pose); say(b); }
   r.copy.mended(); r.heard = true; save(r); if (who) { who.holds = who.holds.filter(h => h !== idea); if (!who.knows.includes(q.topic)) who.knows.push(q.topic); }
+  if (last(r)) return done(r);
   await dock.next(r.copy.ahead[0]?.kind === 'again' ? 'Let me try again' : 'Turn the page', who ? reading(beats ? beats[1] : q.right) : 0);
 }
 async function you(r: Reading) {
@@ -125,11 +130,12 @@ async function read(r: Reading, resume: boolean, me: number) {
   }
 }
 let who = 0;
-async function start(someone?: Stranger) {
+async function start(someone?: Stranger, one?: string) {
   const me = ++run; dock.cancel(); onPull = null; let resume = false;
   if (someone) { words.clear(); now = fresh(someone); }
+  else if (one) { words.clear(); const seed = 1 + Math.floor(Math.random() * 1e6); now = { seed, copy: newCopy(seed, one), seen: [], heard: false, opened: true, one }; }
   else {
-    if (now?.who) words.clear(); const k = kept(), old = k && reopen(k); // back to the page you were on, if there is one
+    if (now?.who || now?.one) words.clear(); const k = kept(), old = k && reopen(k); // back to the page you were on, if there is one
     if (k && old) { mine = { seed: k.seed, copy: old.copy, seen: old.seen, heard: k.done, opened: true }; words.clear(); k.words.forEach((w, i) => w && words.set(i, w)); } else mine = fresh();
     now = mine; resume = !!now.copy.now && (!now.heard || !now.copy.ahead.length);
     if (now.copy.now) { stage.clear(); stage.tint(paperOf(now.copy.now.sheet)); }
@@ -170,8 +176,8 @@ new IntersectionObserver(e => { below = e[0].isIntersecting; room(); }, { rootMa
 
 const fonts = Promise.all([document.fonts.load('60px "Rammetto One"', 'Reach'), document.fonts.load('700 30px Andika', 'Reach')]).catch(() => null);
 void Promise.race([fonts, new Promise(ok => setTimeout(ok, 4000))]).then(() => {
-  const q = new URLSearchParams(location.search); if (q.has('new')) forget(); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
-  stage.foot.set(100); void start(q.has('watch') ? strangers[who] : undefined); requestAnimationFrame(() => { $('veil').hidden = true; });
+  const q = new URLSearchParams(location.search), one = topics.find(t => t.id === q.get('page'))?.id, seat = strangers.findIndex(s => s.name === q.get('watch')); if (seat > 0) who = seat; if (q.has('new')) forget(); if (location.search && !one) history.replaceState(null, '', location.pathname + location.hash);
+  stage.foot.set(100); void start(q.has('watch') ? strangers[who] : undefined, one); requestAnimationFrame(() => { $('veil').hidden = true; });
 });
 const testDice = rng(5);
-if (location.hash === '#test') Object.assign(window, { book: { stage, dock, calm, start, get now() { return now; }, strangers, topics, copiesPage, COPIES, lay, say, answer: (i: number, card = false) => { const q = now!.copy.now!.version!, a = answerAs(strangers[i], q, testDice); return card ? q.cards!.findIndex(c => c.key === a) : a; } } });
+if (location.hash === '#test') Object.assign(window, { book: { stage, dock, calm, start, get now() { return now; }, strangers, topics, copiesPage, youPage, readAs, COPIES, lay, say, answer: (i: number, card = false) => { const q = now!.copy.now!.version!, a = answerAs(strangers[i], q, testDice); return card ? q.cards!.findIndex(c => c.key === a) : a; } } });

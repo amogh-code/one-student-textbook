@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Product: One-Student Textbook</title>
+<meta name="description" content="A normal book can’t tell why you’re wrong. This one opens the page you need. See all 11 ideas.">
+<meta name="author" content="Amogh Sai Krishnan">
+<meta property="og:title" content="Product: One-Student Textbook">
+<meta property="og:description" content="A normal book can’t tell why you’re wrong. This one opens the page you need. See all 11 ideas.">
+<meta property="og:image" content="https://amogh-code.github.io/one-student-textbook/pictures/cover.jpg">
+<meta name="theme-color" content="#6fd3c1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rammetto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body class="product">
+<nav class="tabs" aria-label="Pages of this site">
+  <a href="./">Home</a>
+  <a href="product.html" aria-current="page">Product</a>
+  <a href="about.html">About</a>
+  <a href="made.html">How it’s made</a>
+  <a class="go" id="go" href="play.html">Start</a>
+</nav>
+<main>
+  <section class="leaf problem" style="--sheet:#6fd3c1">
+    <h1>A normal book can’t tell why you’re wrong.</h1>
+    <p class="ask" id="ask">3 blue marbles, 5 white. How often will it be blue?</p>
+    <div class="guess" role="group" aria-labelledby="ask"><button type="button" data-say="3-8" aria-pressed="false">3 out of 8</button><button type="button" data-say="3-5" aria-pressed="true">3 out of 5</button><button type="button" data-say="1-2" aria-pressed="false">1 out of 2</button></div>
+    <div class="versus">
+      <figure class="plain"><div class="sheet" aria-hidden="true"><b>Answers</b><p class="hit">1. &nbsp;3 out of 8 <i id="mark">✗</i></p><p>2. &nbsp;2 out of 7</p><p>3. &nbsp;3 out of 8</p><p>4. &nbsp;1 out of 2</p></div><figcaption id="normal" aria-live="polite">A normal book: “Wrong.”</figcaption></figure>
+      <figure class="ours"><img id="page" src="shots/said-3-5.webp" width="762" height="659" alt="A pop-up page: 3 out of 5 is blue against white"><figcaption id="this" aria-live="polite">This book: the question you answered.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="leaf use" style="--sheet:#ffc93c">
+    <h2>Say how often. Turn the page.</h2>
+    <div class="devices">
+      <figure class="laptop"><img src="shots/typed.webp" width="1180" height="740" alt="The book on a laptop, with 3 out of 8 typed on two paper dials" loading="lazy"><figcaption>Laptop: type <kbd>3/8</kbd> <kbd>Enter</kbd>, then <kbd>→</kbd></figcaption></figure>
+      <figure class="phone"><img src="shots/typed-p.webp" width="585" height="1050" alt="The book on a phone, with a paper number pad under the page" loading="lazy"><figcaption>Phone: tap, then swipe</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="leaf inside" id="inside" style="--sheet:#fff1f6">
+    <h2>11 ideas. Open any one.</h2>
+    <p class="line">49 of 60 people at a teaching hospital missed a question like “The bell”.</p>
+    <ul class="cards">
+      <li><a href="play.html?page=count" style="--card:#ff8fb8"><img src="shots/count.webp" width="762" height="659" alt="How often will it be blue?" loading="lazy"><b>The bag</b></a></li>
+      <li><a href="play.html?page=next" style="--card:#ffc93c"><img src="shots/next.webp" width="761" height="653" alt="You keep the blue one. Is the next one blue?" loading="lazy"><b>The next one</b></a></li>
+      <li><a href="play.html?page=list" style="--card:#6fd3c1"><img src="shots/list.webp" width="761" height="651" alt="Three coins. Just one head?" loading="lazy"><b>Every way</b></a></li>
+      <li><a href="play.html?page=memory" style="--card:#b79bff"><img src="shots/memory.webp" width="759" height="645" alt="Five heads in a row. And next?" loading="lazy"><b>The forgetful coin</b></a></li>
+      <li><a href="play.html?page=both" style="--card:#ff9aa2"><img src="shots/both.webp" width="759" height="639" alt="Spin both. Win both?" loading="lazy"><b>Both</b></a></li>
+      <li><a href="play.html?page=either" style="--card:#9ed65c"><img src="shots/either.webp" width="757" height="633" alt="A hat or an umbrella?" loading="lazy"><b>Either</b></a></li>
+      <li><a href="play.html?page=atleast" style="--card:#7cc4ff"><img src="shots/atleast.webp" width="757" height="630" alt="Two spins. At least one win?" loading="lazy"><b>At least once</b></a></li>
+      <li><a href="play.html?page=given" style="--card:#ffd9a0"><img src="shots/given.webp" width="756" height="625" alt="This one has an umbrella. A hat too?" loading="lazy"><b>Send the rest home</b></a></li>
+      <li><a href="play.html?page=doors" style="--card:#f6a6e6"><img src="shots/doors.webp" width="754" height="619" alt="You picked door 1. The host opens a goat. Swap?" loading="lazy"><b>Three doors</b></a></li>
+      <li><a href="play.html?page=bell" style="--card:#8fd9f2"><img src="shots/bell.webp" width="754" height="616" alt="The bell rings for you. Are you ill?" loading="lazy"><b>The bell</b></a></li>
+      <li><a href="play.html?page=long" style="--card:#ffe25a"><img src="shots/long.webp" width="753" height="610" alt="Which is likelier to land 70% heads, or more?" loading="lazy"><b>The long run</b></a></li>
+      <li class="whole"><a href="play.html"><b>The whole book</b><span>It picks the pages for you.</span></a></li>
+    </ul>
+  </section>
+
+  <section class="leaf get" style="--sheet:#8fb4ff">
+    <h2>At the end, it shows how it read you.</h2>
+    <div class="pair">
+      <figure><img src="shots/read.webp" width="752" height="606" alt="Ten paper readers still standing. 8 of them made the same mistake, so the book bet you did too" loading="lazy"><figcaption>Why it thought so</figcaption></figure>
+      <figure><img src="start/end.webp" width="1515" height="1304" alt="Your copy of the book as a row of coloured pages, in front of four other copies" loading="lazy"><figcaption>Your own copy, to keep as a picture</figcaption></figure>
+    </div>
+    <div class="begin"><a id="start2" class="strip main big" href="play.html" data-touch>Start</a></div>
+  </section>
+</main>
+<script src="product.js" type="module"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>
